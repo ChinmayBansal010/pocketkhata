@@ -1,7 +1,6 @@
 import 'package:excel/excel.dart';
 import 'package:intl/intl.dart';
 import '../models/contact.dart';
-import '../models/transaction_entry.dart';
 import 'download_helper.dart';
 
 class ExcelExportService {
@@ -315,7 +314,6 @@ class ExcelExportService {
     if (bold) {
       cell.cellStyle = CellStyle(
         bold: true,
-        horizontalAlign: HorizontalAlign.Left,
       );
     }
   }
