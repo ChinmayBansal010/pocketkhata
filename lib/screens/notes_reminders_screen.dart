@@ -35,7 +35,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
     _service = PersonalWorkspaceService(uid: widget.uid);
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
-      if (mounted) setState(() {});
+      if (mounted) {
+        setState(() {});
+      }
     });
     _service.remindersStream.first.then(
       ReminderNotificationService.instance.rescheduleAll,
@@ -220,7 +222,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
     }
     final now = DateTime.now();
     var result = DateTime(now.year, reminder.eventDate.month, reminder.eventDate.day, reminder.hour, reminder.minute);
-    if (result.isBefore(now)) result = DateTime(now.year + 1, reminder.eventDate.month, reminder.eventDate.day, reminder.hour, reminder.minute);
+    if (result.isBefore(now)) {
+      result = DateTime(now.year + 1, reminder.eventDate.month, reminder.eventDate.day, reminder.hour, reminder.minute);
+    }
     return result;
   }
 
@@ -442,7 +446,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                         firstDate: DateTime(1900),
                         lastDate: DateTime(2100),
                       );
-                      if (picked != null) setDialogState(() => date = picked);
+                      if (picked != null) {
+                        setDialogState(() => date = picked);
+                      }
                     },
                     icon: const Icon(Icons.calendar_month_outlined),
                     label: Text(type == 'Birthday' || type == 'Anniversary'
@@ -454,7 +460,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                     OutlinedButton.icon(
                       onPressed: () async {
                         final picked = await showTimePicker(context: dialogContext, initialTime: time);
-                        if (picked != null) setDialogState(() => time = picked);
+                        if (picked != null) {
+                          setDialogState(() => time = picked);
+                        }
                       },
                       icon: const Icon(Icons.schedule_rounded),
                       label: Text(time.format(dialogContext)),
@@ -536,7 +544,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
 
   Future<void> _confirmDeleteNote(PersonalNote note) async {
     final confirmed = await _confirmDelete('Delete this note?');
-    if (confirmed) await _service.deleteNote(note.id);
+    if (confirmed) {
+      await _service.deleteNote(note.id);
+    }
   }
 
   Future<void> _confirmDeleteReminder(PersonalReminder reminder) async {
