@@ -437,109 +437,138 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
         ),
         LayoutBuilder(
           builder: (context, constraints) {
-            final calendarWidth = constraints.maxWidth < 600
-                ? constraints.maxWidth
-                : 980.0;
-            final cellAspectRatio = constraints.maxWidth < 600 ? 1.05 : 1.8;
+            final calendarWidth =
+                constraints.maxWidth < 600 ? constraints.maxWidth : 980.0;
+            final cellAspectRatio =
+                constraints.maxWidth < 600 ? 1.05 : 1.8;
+
             return Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: calendarWidth),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Row(
-                        children:
-                            ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-                                .map(
-                                  (day) => Expanded(
-                                    child: Center(
-                                      child: Text(
-                                        day,
-                                        style: const TextStyle(
-                                          color: _muted,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w600,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          for (final day in [
+                            'Mon',
+                            'Tue',
+                            'Wed',
+                            'Thu',
+                            'Fri',
+                            'Sat',
+                            'Sun',
+                          ])
+                            Expanded(
+                              child: Center(
+                                child: Text(
+                                  day,
+                                  style: const TextStyle(
+                                    color: _muted,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: cells,
+                        gridDelegate:
+                            SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 7,
+                              mainAxisSpacing: 6,
+                              crossAxisSpacing: 6,
+                              childAspectRatio: cellAspectRatio,
+                            ),
+                        itemBuilder: (context, index) {
+                          final day = index - firstWeekday + 2;
+                          if (day < 1 || day > daysInMonth) {
+                            return const SizedBox.shrink();
+                          }
+                          final date = DateTime(
+                            _selectedYear,
+                            _selectedMonth,
+                            day,
+                          );
+                          final dayHolidays =
+                              holidays
+                                  .where(
+                                    (holiday) =>
+                                        DateUtils.isSameDay(
+                                          holiday.date,
+                                          date,
                                         ),
-                                      ),
+                                  )
+                                  .toList();
+                          final selected = DateUtils.isSameDay(
+                            date,
+                            _selectedDay,
+                          );
+
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () => setState(() => _selectedDay = date),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color:
+                                    selected
+                                        ? const Color(0xFFCCFBF1)
+                                        : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                                border:
+                                    selected
+                                        ? Border.all(color: _teal)
+                                        : null,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    day.toString(),
+                                    style: TextStyle(
+                                      color:
+                                          selected
+                                              ? _teal
+                                              : const Color(0xFF334155),
+                                      fontWeight:
+                                          selected
+                                              ? FontWeight.bold
+                                              : FontWeight.w500,
+                                      fontSize: 12,
                                     ),
                                   ),
-                                )
-                                .toList(),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: cells,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 7,
-                      mainAxisSpacing: 6,
-                      crossAxisSpacing: 6,
-                      childAspectRatio: cellAspectRatio,
-                    ),
-            itemBuilder: (context, index) {
-              final day = index - firstWeekday + 2;
-              if (day < 1 || day > daysInMonth) {
-                return const SizedBox.shrink();
-              }
-              final date = DateTime(_selectedYear, _selectedMonth, day);
-              final dayHolidays =
-                  holidays
-                      .where(
-                        (holiday) => DateUtils.isSameDay(holiday.date, date),
-                      )
-                      .toList();
-              final selected = DateUtils.isSameDay(date, _selectedDay);
-              return InkWell(
-                borderRadius: BorderRadius.circular(10),
-                onTap: () => setState(() => _selectedDay = date),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color:
-                        selected ? const Color(0xFFCCFBF1) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(10),
-                    border: selected ? Border.all(color: _teal) : null,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        day.toString(),
-                        style: TextStyle(
-                          color: selected ? _teal : const Color(0xFF334155),
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.w500,
-                          fontSize: 12,
-                        ),
-                      ),
-                      if (dayHolidays.isNotEmpty)
-                        Container(
-                          width: 5,
-                          height: 5,
-                          margin: const EdgeInsets.only(top: 3),
-                          decoration: BoxDecoration(
-                            color:
-                                dayHolidays.any(
-                                      (holiday) => holiday.isCancelled,
+                                  if (dayHolidays.isNotEmpty)
+                                    Container(
+                                      width: 5,
+                                      height: 5,
+                                      margin: const EdgeInsets.only(top: 3),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            dayHolidays.any(
+                                                  (holiday) =>
+                                                      holiday.isCancelled,
+                                                )
+                                                ? const Color(0xFFDC2626)
+                                                : _teal,
+                                        shape: BoxShape.circle,
+                                      ),
                                     )
-                                    ? const Color(0xFFDC2626)
-                                    : _teal,
-                            shape: BoxShape.circle,
-                          ),
-                        )
-                      else
-                        const SizedBox(height: 8),
+                                  else
+                                    const SizedBox(height: 8),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ],
                   ),
-                ),
-              );
-                      },
-                    ),
-                  ],
                 ),
               ),
             );
