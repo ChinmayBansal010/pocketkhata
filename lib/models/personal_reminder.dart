@@ -25,7 +25,7 @@ class PersonalReminder {
     required this.createdAt,
   });
 
-  bool get isYearly => type == 'Birthday' || type == 'Anniversary';
+  bool get isYearly => repeat == 'Yearly';
 
   Map<String, dynamic> toMap() => {
     'title': title,
