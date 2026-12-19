@@ -32,18 +32,18 @@ class GovernmentHolidayService {
       });
 
   Stream<List<Map<String, dynamic>>> historyStream(String holidayId) =>
-      _historyRef.orderByChild('holidayId').equalTo(holidayId).onValue.map((
-        event,
-      ) {
+      _historyRef.onValue.map((event) {
         final data = event.snapshot.value;
         if (data is! Map) return <Map<String, dynamic>>[];
         final entries =
             data.entries
-                .where((entry) => entry.value is Map)
+                .where(
+                  (entry) =>
+                      entry.value is Map &&
+                      (entry.value as Map)['holidayId']?.toString() == holidayId,
+                )
                 .map((entry) {
-                  final value = Map<String, dynamic>.from(
-                    entry.value as Map,
-                  );
+                  final value = Map<String, dynamic>.from(entry.value as Map);
                   value['id'] = entry.key.toString();
                   return value;
                 })
