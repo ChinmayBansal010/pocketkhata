@@ -451,10 +451,13 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: GridView.builder(
-            shrinkWrap: true,
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: GridView.builder(
+                shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: cells,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -519,7 +522,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                   ),
                 ),
               );
-            },
+                },
+              ),
+            ),
           ),
         ),
         const Divider(height: 22, color: Color(0xFFE2E8F0)),
