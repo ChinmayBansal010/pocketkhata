@@ -31,6 +31,27 @@ class GovernmentHolidayService {
           ..sort((a, b) => a.date.compareTo(b.date));
       });
 
+  Stream<List<Map<String, dynamic>>> get allHistoryStream =>
+      _historyRef.onValue.map((event) {
+        final data = event.snapshot.value;
+        if (data is! Map) return <Map<String, dynamic>>[];
+        final entries =
+            data.entries
+                .where((entry) => entry.value is Map)
+                .map((entry) {
+                  final value = Map<String, dynamic>.from(entry.value as Map);
+                  value['id'] = entry.key.toString();
+                  return value;
+                })
+                .toList();
+        entries.sort(
+          (a, b) => ((b['changedAt'] as num?)?.toInt() ?? 0).compareTo(
+            (a['changedAt'] as num?)?.toInt() ?? 0,
+          ),
+        );
+        return entries;
+      });
+
   Stream<List<Map<String, dynamic>>> historyStream(String holidayId) =>
       _historyRef.onValue.map((event) {
         final data = event.snapshot.value;
