@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../models/personal_reminder.dart';
+import '../models/government_holiday.dart';
 
 class ReminderNotificationService {
   ReminderNotificationService._();
@@ -134,6 +135,42 @@ class ReminderNotificationService {
         );
       }
     }
+  }
+
+  Future<void> scheduleGovernmentHoliday(GovernmentHoliday holiday) async {
+    if (!_notificationsSupported) return;
+    await initialize();
+    final notificationKey = 'government-holiday-${holiday.id}';
+    await cancel(notificationKey);
+    if (holiday.isCancelled) return;
+
+    final eventDate = DateTime(
+      holiday.date.year,
+      holiday.date.month,
+      holiday.date.day,
+      9,
+    );
+    final alertDate = eventDate.subtract(const Duration(days: 1));
+    if (!alertDate.isAfter(DateTime.now())) return;
+
+    await _plugin.zonedSchedule(
+      _notificationId(notificationKey, 0),
+      'Tomorrow: ${holiday.title}',
+      '${holiday.category} holiday in Delhi',
+      tz.TZDateTime.from(alertDate, tz.local),
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'government_holidays',
+          'Government holiday alerts',
+          channelDescription: 'Alerts before Delhi Government holidays',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: holiday.id,
+    );
   }
 
   String _labelFor(PersonalReminder reminder, int days) {
