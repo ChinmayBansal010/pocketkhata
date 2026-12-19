@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../models/personal_note.dart';
 import '../models/personal_reminder.dart';
@@ -369,7 +369,7 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                 TextField(controller: contentController, minLines: 4, maxLines: 8, decoration: const InputDecoration(labelText: 'Write your note')),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: category,
+                  initialValue: category,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: _categories.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
                   onChanged: (value) => setDialogState(() => category = value ?? category),
@@ -428,7 +428,7 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                   TextField(controller: descriptionController, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Description (optional)')),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: type,
+                    initialValue: type,
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: _reminderTypes.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
                     onChanged: (value) => setDialogState(() => type = value ?? type),
