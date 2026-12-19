@@ -37,7 +37,6 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
     _tabController.addListener(() {
       if (mounted) setState(() {});
     });
-    ReminderNotificationService.instance.initialize();
     _service.remindersStream.first.then(
       ReminderNotificationService.instance.rescheduleAll,
     );
