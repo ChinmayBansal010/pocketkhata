@@ -28,7 +28,18 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
   static const _ink = Color(0xFF0F172A);
   static const _muted = Color(0xFF64748B);
   static const _categories = ['Personal', 'Work', 'Ideas', 'Other'];
-  static const _reminderTypes = ['Reminder', 'Birthday', 'Anniversary'];
+  static const _reminderTypes = [
+    'Reminder',
+    'Birthday',
+    'Anniversary',
+    'Bill Payment',
+    'Appointment',
+    'Meeting',
+    'Deadline',
+    'Travel',
+    'Subscription Renewal',
+    'Maintenance',
+  ];
 
   @override
   void initState() {
@@ -226,6 +237,20 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                   return reminder.type == 'Birthday';
                 case 'Anniversaries':
                   return reminder.type == 'Anniversary';
+                case 'Bill Payments':
+                  return reminder.type == 'Bill Payment';
+                case 'Appointments':
+                  return reminder.type == 'Appointment';
+                case 'Meetings':
+                  return reminder.type == 'Meeting';
+                case 'Deadlines':
+                  return reminder.type == 'Deadline';
+                case 'Travel':
+                  return reminder.type == 'Travel';
+                case 'Subscription Renewals':
+                  return reminder.type == 'Subscription Renewal';
+                case 'Maintenance':
+                  return reminder.type == 'Maintenance';
                 case 'Completed':
                   return reminder.completed;
                 default:
@@ -282,6 +307,13 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                   'Upcoming',
                   'Birthdays',
                   'Anniversaries',
+                  'Bill Payments',
+                  'Appointments',
+                  'Meetings',
+                  'Deadlines',
+                  'Travel',
+                  'Subscription Renewals',
+                  'Maintenance',
                   'Completed',
                 ].map(
                   (value) => DropdownMenuItem<String>(
@@ -694,7 +726,7 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                             ),
                           ),
                           const SizedBox(height: 4),
-                          if (type == 'Reminder')
+                          if (type != 'Birthday' && type != 'Anniversary')
                             OutlinedButton.icon(
                               onPressed: () async {
                                 final picked = await showTimePicker(
@@ -782,7 +814,8 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
         hour: time.hour,
         minute: time.minute,
         alertDays: alertDays.toSet().toList()..sort((a, b) => b.compareTo(a)),
-        repeat: type == 'Reminder' ? 'Never' : 'Yearly',
+        repeat:
+            type == 'Birthday' || type == 'Anniversary' ? 'Yearly' : 'Never',
         completed: reminder?.completed ?? false,
         createdAt: reminder?.createdAt ?? DateTime.now(),
       );
