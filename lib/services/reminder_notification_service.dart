@@ -1,0 +1,101 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+import '../models/personal_reminder.dart';
+
+class ReminderNotificationService {
+  ReminderNotificationService._();
+
+  static final ReminderNotificationService instance = ReminderNotificationService._();
+  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  bool _initialized = false;
+
+  Future<void> initialize() async {
+    if (_initialized || kIsWeb) return;
+    tzdata.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
+    const settings = InitializationSettings(
+      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      iOS: DarwinInitializationSettings(),
+    );
+    await _plugin.initialize(settings);
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await android?.requestNotificationsPermission();
+    final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    await ios?.requestPermissions(alert: true, badge: true, sound: true);
+    _initialized = true;
+  }
+
+  int _notificationId(String id, int alertIndex) {
+    final base = id.codeUnits.fold<int>(17, (value, unit) => (value * 31 + unit) & 0x3fffffff);
+    return (base + alertIndex) & 0x7fffffff;
+  }
+
+  DateTime _nextOccurrence(PersonalReminder reminder, DateTime now) {
+    final source = reminder.eventDate;
+    if (!reminder.isYearly) return source;
+    var year = now.year;
+    var candidate = DateTime(year, source.month, source.day, reminder.hour, reminder.minute);
+    if (candidate.isBefore(now)) {
+      year++;
+      candidate = DateTime(year, source.month, source.day, reminder.hour, reminder.minute);
+    }
+    return candidate;
+  }
+
+  Future<void> schedule(PersonalReminder reminder) async {
+    if (kIsWeb) return;
+    await initialize();
+    await cancel(reminder.id);
+    if (reminder.completed) return;
+
+    final now = DateTime.now();
+    final event = _nextOccurrence(reminder, now);
+    final days = [...reminder.alertDays]..sort((a, b) => b.compareTo(a));
+    for (var index = 0; index < days.length; index++) {
+      final alertDate = event.subtract(Duration(days: days[index]));
+      if (!alertDate.isAfter(now)) continue;
+      final scheduled = tz.TZDateTime.from(alertDate, tz.local);
+      await _plugin.zonedSchedule(
+        _notificationId(reminder.id, index),
+        reminder.title,
+        reminder.description.isEmpty ? _labelFor(reminder, days[index]) : reminder.description,
+        scheduled,
+        const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'personal_reminders',
+            'Personal reminders',
+            channelDescription: 'Notes, reminders, birthdays and anniversaries',
+            importance: Importance.max,
+            priority: Priority.high,
+          ),
+          iOS: DarwinNotificationDetails(),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: reminder.id,
+      );
+    }
+  }
+
+  String _labelFor(PersonalReminder reminder, int days) {
+    if (days == 0) return '${reminder.type} reminder today';
+    return '${reminder.type} in $days day${days == 1 ? '' : 's'}';
+  }
+
+  Future<void> cancel(String id) async {
+    if (kIsWeb) return;
+    await initialize();
+    for (var index = 0; index < 12; index++) {
+      await _plugin.cancel(_notificationId(id, index));
+    }
+  }
+
+  Future<void> rescheduleAll(List<PersonalReminder> reminders) async {
+    if (kIsWeb) return;
+    await initialize();
+    for (final reminder in reminders) {
+      await schedule(reminder);
+    }
+  }
+}
