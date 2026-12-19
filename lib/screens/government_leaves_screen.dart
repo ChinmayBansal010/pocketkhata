@@ -435,27 +435,6 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            children:
-                ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) {
-                  return Expanded(
-                    child: Center(
-                      child: Text(
-                        day,
-                        style: TextStyle(
-                          color: _muted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-          ),
-        ),
-        const SizedBox(height: 6),
         LayoutBuilder(
           builder: (context, constraints) {
             final calendarWidth = constraints.maxWidth < 600
@@ -465,9 +444,34 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             return Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: calendarWidth),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: GridView.builder(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        children:
+                            ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+                                .map(
+                                  (day) => Expanded(
+                                    child: Center(
+                                      child: Text(
+                                        day,
+                                        style: const TextStyle(
+                                          color: _muted,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: cells,
@@ -533,8 +537,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                   ),
                 ),
               );
-                    },
-                  ),
+                      },
+                    ),
+                  ],
                 ),
               ),
             );
