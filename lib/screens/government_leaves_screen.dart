@@ -824,8 +824,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                     ),
                     FilledButton(
                       onPressed: () {
-                        if (titleController.text.trim().isEmpty ||
-                            referenceController.text.trim().isEmpty) {
+                        if (titleController.text.trim().isEmpty) {
                           return;
                         }
                         Navigator.pop(dialogContext, true);
