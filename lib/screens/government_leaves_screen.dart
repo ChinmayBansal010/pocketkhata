@@ -31,7 +31,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   int _selectedMonth = DateTime.now().month;
   DateTime _selectedDay = DateTime.now();
   String _categoryFilter = 'All';
-  bool _calendarView = true;
+  bool _calendarView = false;
 
   @override
   void initState() {
