@@ -19,18 +19,29 @@ class Contact {
       final transData = data['transactions'];
       if (transData is Map) {
         transData.forEach((key, value) {
-          txns[key.toString()] = TransactionEntry.fromMap(key.toString(), value);
+          txns[key.toString()] = TransactionEntry.fromMap(
+            key.toString(),
+            value,
+          );
         });
       } else if (transData is List) {
         for (int i = 0; i < transData.length; i++) {
           if (transData[i] != null) {
-            txns[i.toString()] = TransactionEntry.fromMap(i.toString(), transData[i]);
+            txns[i.toString()] = TransactionEntry.fromMap(
+              i.toString(),
+              transData[i],
+            );
           }
         }
       }
     }
 
-    final num rawBalance = data['balance'] ?? data['totalBalance'] ?? data['netBalance'] ?? data['total_balance'] ?? 0;
+    final num rawBalance =
+        data['balance'] ??
+        data['totalBalance'] ??
+        data['netBalance'] ??
+        data['total_balance'] ??
+        0;
     int parsedBalance = (num.tryParse(rawBalance.toString()) ?? 0).toInt();
 
     int calculatedBalance = txns.values.fold(0, (sum, t) => sum + t.amount);
@@ -48,7 +59,9 @@ class Contact {
     return {
       'name': name,
       'balance': balance,
-      'transactions': transactions.map((key, value) => MapEntry(key, value.toMap())),
+      'transactions': transactions.map(
+        (key, value) => MapEntry(key, value.toMap()),
+      ),
     };
   }
 

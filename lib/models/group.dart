@@ -46,10 +46,6 @@ class GroupModel {
     for (var id in memberIds) {
       membersMap[id] = true;
     }
-    return {
-      'name': name,
-      'description': description,
-      'members': membersMap,
-    };
+    return {'name': name, 'description': description, 'members': membersMap};
   }
 }

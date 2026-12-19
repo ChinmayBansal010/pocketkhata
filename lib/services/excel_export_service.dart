@@ -17,8 +17,9 @@ class ExcelExportService {
       excel.delete('Sheet1');
     }
 
-    final txns = contact.transactions.values.toList()
-      ..sort((a, b) => a.time.compareTo(b.time)); // Chronological order
+    final txns =
+        contact.transactions.values.toList()
+          ..sort((a, b) => a.time.compareTo(b.time)); // Chronological order
 
     int totalGave = 0;
     int totalGot = 0;
@@ -31,12 +32,21 @@ class ExcelExportService {
     }
 
     final netBalance = totalGave - totalGot;
-    final status = netBalance > 0
-        ? "You'll Get ₹${netBalance.abs()}"
-        : (netBalance < 0 ? "You'll Give ₹${netBalance.abs()}" : "Settled (₹0)");
+    final status =
+        netBalance > 0
+            ? "You'll Get ₹${netBalance.abs()}"
+            : (netBalance < 0
+                ? "You'll Give ₹${netBalance.abs()}"
+                : "Settled (₹0)");
 
     // Title
-    _addCell(sheet, 0, 0, 'POCKET KHATA - CUSTOMER TRANSACTION REPORT', bold: true);
+    _addCell(
+      sheet,
+      0,
+      0,
+      'POCKET KHATA - CUSTOMER TRANSACTION REPORT',
+      bold: true,
+    );
     _addCell(sheet, 1, 0, 'Customer Name: ${contact.name}');
     _addCell(sheet, 2, 0, 'Export Date: ${_dateFormat.format(DateTime.now())}');
     _addCell(sheet, 3, 0, '');
@@ -63,7 +73,7 @@ class ExcelExportService {
       'You Gave (Out / Debit) [₹]',
       'You Got (In / Credit) [₹]',
       'Running Balance [₹]',
-      'Type'
+      'Type',
     ];
 
     for (int col = 0; col < headers.length; col++) {
@@ -134,13 +144,27 @@ class ExcelExportService {
     }
 
     final overallNet = overallGave - overallGot;
-    final overallStatus = overallNet > 0
-        ? "Overall You'll Get ₹${overallNet.abs()}"
-        : (overallNet < 0 ? "Overall You'll Give ₹${overallNet.abs()}" : "Overall Settled (₹0)");
+    final overallStatus =
+        overallNet > 0
+            ? "Overall You'll Get ₹${overallNet.abs()}"
+            : (overallNet < 0
+                ? "Overall You'll Give ₹${overallNet.abs()}"
+                : "Overall Settled (₹0)");
 
     // Header Title
-    _addCell(summarySheet, 0, 0, 'POCKET KHATA - MASTER CUSTOMERS SUMMARY REPORT', bold: true);
-    _addCell(summarySheet, 1, 0, 'Export Date: ${_dateFormat.format(DateTime.now())}');
+    _addCell(
+      summarySheet,
+      0,
+      0,
+      'POCKET KHATA - MASTER CUSTOMERS SUMMARY REPORT',
+      bold: true,
+    );
+    _addCell(
+      summarySheet,
+      1,
+      0,
+      'Export Date: ${_dateFormat.format(DateTime.now())}',
+    );
     _addCell(summarySheet, 2, 0, '');
 
     // Overall Metrics Box
@@ -165,7 +189,7 @@ class ExcelExportService {
       'Total You Got (In) [₹]',
       'Net Balance [₹]',
       'Status',
-      'Total Entries'
+      'Total Entries',
     ];
 
     for (int col = 0; col < summaryHeaders.length; col++) {
@@ -185,9 +209,10 @@ class ExcelExportService {
         }
       }
       final cNet = cGave - cGot;
-      final cStatus = cNet > 0
-          ? "You'll Get ₹${cNet.abs()}"
-          : (cNet < 0 ? "You'll Give ₹${cNet.abs()}" : "Settled");
+      final cStatus =
+          cNet > 0
+              ? "You'll Get ₹${cNet.abs()}"
+              : (cNet < 0 ? "You'll Give ₹${cNet.abs()}" : "Settled");
 
       _addCell(summarySheet, rowIdx, 0, i + 1);
       _addCell(summarySheet, rowIdx, 1, c.name);
@@ -226,13 +251,17 @@ class ExcelExportService {
 
     final bytes = excel.save();
     if (bytes != null) {
-      await DownloadHelper.saveAndDownload(bytes, 'PocketKhata_Master_Report.xlsx');
+      await DownloadHelper.saveAndDownload(
+        bytes,
+        'PocketKhata_Master_Report.xlsx',
+      );
     }
   }
 
   static void _populateIndividualCustomerSheet(Sheet sheet, Contact contact) {
-    final txns = contact.transactions.values.toList()
-      ..sort((a, b) => a.time.compareTo(b.time));
+    final txns =
+        contact.transactions.values.toList()
+          ..sort((a, b) => a.time.compareTo(b.time));
 
     int totalGave = 0;
     int totalGot = 0;
@@ -245,17 +274,37 @@ class ExcelExportService {
     }
 
     final netBalance = totalGave - totalGot;
-    final status = netBalance > 0
-        ? "You'll Get ₹${netBalance.abs()}"
-        : (netBalance < 0 ? "You'll Give ₹${netBalance.abs()}" : "Settled (₹0)");
+    final status =
+        netBalance > 0
+            ? "You'll Get ₹${netBalance.abs()}"
+            : (netBalance < 0
+                ? "You'll Give ₹${netBalance.abs()}"
+                : "Settled (₹0)");
 
-    _addCell(sheet, 0, 0, 'CUSTOMER STATEMENT - ${contact.name.toUpperCase()}', bold: true);
+    _addCell(
+      sheet,
+      0,
+      0,
+      'CUSTOMER STATEMENT - ${contact.name.toUpperCase()}',
+      bold: true,
+    );
     _addCell(sheet, 1, 0, 'Export Date: ${_dateFormat.format(DateTime.now())}');
     _addCell(sheet, 2, 0, '');
 
     _addCell(sheet, 3, 0, 'Total Entries: ${txns.length}');
-    _addCell(sheet, 4, 0, 'Total You Gave: ₹$totalGave | Total You Got: ₹$totalGot');
-    _addCell(sheet, 5, 0, 'Net Balance: ₹${netBalance.abs()} ($status)', bold: true);
+    _addCell(
+      sheet,
+      4,
+      0,
+      'Total You Gave: ₹$totalGave | Total You Got: ₹$totalGot',
+    );
+    _addCell(
+      sheet,
+      5,
+      0,
+      'Net Balance: ₹${netBalance.abs()} ($status)',
+      bold: true,
+    );
     _addCell(sheet, 6, 0, '');
 
     final headers = [
@@ -265,7 +314,7 @@ class ExcelExportService {
       'You Gave (Out) [₹]',
       'You Got (In) [₹]',
       'Running Balance [₹]',
-      'Type'
+      'Type',
     ];
 
     for (int col = 0; col < headers.length; col++) {
@@ -301,8 +350,16 @@ class ExcelExportService {
     _addCell(sheet, rowIdx, 6, status, bold: true);
   }
 
-  static void _addCell(Sheet sheet, int row, int col, dynamic value, {bool bold = false}) {
-    final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row));
+  static void _addCell(
+    Sheet sheet,
+    int row,
+    int col,
+    dynamic value, {
+    bool bold = false,
+  }) {
+    final cell = sheet.cell(
+      CellIndex.indexByColumnRow(columnIndex: col, rowIndex: row),
+    );
     if (value is int) {
       cell.value = IntCellValue(value);
     } else if (value is double) {
@@ -312,9 +369,7 @@ class ExcelExportService {
     }
 
     if (bold) {
-      cell.cellStyle = CellStyle(
-        bold: true,
-      );
+      cell.cellStyle = CellStyle(bold: true);
     }
   }
 

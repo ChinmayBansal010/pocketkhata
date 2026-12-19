@@ -44,7 +44,9 @@ class DatabaseService {
     await _userRef.child(contactId).remove();
   }
 
-  Future<void> _recalculateAndSetContactBalance(DatabaseReference contactRef) async {
+  Future<void> _recalculateAndSetContactBalance(
+    DatabaseReference contactRef,
+  ) async {
     final txnsSnap = await contactRef.child('transactions').get();
     int calculatedBalance = 0;
 
@@ -90,11 +92,18 @@ class DatabaseService {
       time: oldTxn.time,
     );
 
-    await contactRef.child('transactions').child(oldTxn.id).set(updatedTxn.toMap());
+    await contactRef
+        .child('transactions')
+        .child(oldTxn.id)
+        .set(updatedTxn.toMap());
     await _recalculateAndSetContactBalance(contactRef);
   }
 
-  Future<void> deleteTransaction(String contactId, String txnId, [int? txnAmount]) async {
+  Future<void> deleteTransaction(
+    String contactId,
+    String txnId, [
+    int? txnAmount,
+  ]) async {
     final contactRef = _userRef.child(contactId);
     await contactRef.child('transactions').child(txnId).remove();
     await _recalculateAndSetContactBalance(contactRef);
@@ -120,7 +129,11 @@ class DatabaseService {
     });
   }
 
-  Future<void> addGroup(String name, String description, [List<String> memberIds = const []]) async {
+  Future<void> addGroup(
+    String name,
+    String description, [
+    List<String> memberIds = const [],
+  ]) async {
     final String groupId = _groupsRef.push().key!;
     final Map<String, bool> membersMap = {};
     for (var id in memberIds) {
@@ -134,7 +147,11 @@ class DatabaseService {
     });
   }
 
-  Future<void> updateGroupDetails(String groupId, String newName, String newDescription) async {
+  Future<void> updateGroupDetails(
+    String groupId,
+    String newName,
+    String newDescription,
+  ) async {
     await _groupsRef.child(groupId).child('name').set(newName);
     await _groupsRef.child(groupId).child('description').set(newDescription);
   }
@@ -151,7 +168,10 @@ class DatabaseService {
     await _groupsRef.child(groupId).remove();
   }
 
-  Future<void> deleteGroupAndMembers(String groupId, List<String> memberIds) async {
+  Future<void> deleteGroupAndMembers(
+    String groupId,
+    List<String> memberIds,
+  ) async {
     await _groupsRef.child(groupId).remove();
     for (var contactId in memberIds) {
       await _userRef.child(contactId).remove();

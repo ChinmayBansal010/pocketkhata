@@ -27,9 +27,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please fill all fields')));
       return;
     }
 
@@ -57,9 +57,9 @@ class _LoginScreenState extends State<LoginScreen> {
       await _authService.signInWithGoogle();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Google Sign-In failed: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Google Sign-In failed: $e')));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -85,7 +85,9 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF16A34A),
-            content: Text('Password reset link sent to $email. Please check your inbox.'),
+            content: Text(
+              'Password reset link sent to $email. Please check your inbox.',
+            ),
           ),
         );
       }
@@ -107,58 +109,79 @@ class _LoginScreenState extends State<LoginScreen> {
     final resetEmailCtrl = TextEditingController();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Reset Password',
-          style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Enter your account email address to receive a password reset link.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: resetEmailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
-              decoration: InputDecoration(
-                hintText: 'name@example.com',
-                hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                filled: true,
-                fillColor: const Color(0xFFF1F5F9),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+            title: const Text(
+              'Reset Password',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0F172A),
               ),
-              autofocus: true,
             ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final targetEmail = resetEmailCtrl.text.trim();
-              if (targetEmail.isNotEmpty) {
-                Navigator.pop(context);
-                _sendResetEmail(targetEmail);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF008080),
-              foregroundColor: Colors.white,
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Enter your account email address to receive a password reset link.',
+                  style: TextStyle(fontSize: 13, color: Color(0xFF475569)),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: resetEmailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  style: const TextStyle(
+                    color: Color(0xFF0F172A),
+                    fontSize: 14,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'name@example.com',
+                    hintStyle: const TextStyle(
+                      color: Color(0xFF94A3B8),
+                      fontSize: 13,
+                    ),
+                    filled: true,
+                    fillColor: const Color(0xFFF1F5F9),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  autofocus: true,
+                ),
+              ],
             ),
-            child: const Text('Send Reset Link', style: TextStyle(fontWeight: FontWeight.bold)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Color(0xFF64748B)),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  final targetEmail = resetEmailCtrl.text.trim();
+                  if (targetEmail.isNotEmpty) {
+                    Navigator.pop(context);
+                    _sendResetEmail(targetEmail);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF008080),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text(
+                  'Send Reset Link',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -173,11 +196,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF0F2027),
-              Color(0xFF203A43),
-              Color(0xFF2C5364),
-            ],
+            colors: [Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364)],
           ),
         ),
         child: SafeArea(
@@ -303,16 +322,29 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: TextField(
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
                               decoration: InputDecoration(
                                 hintText: 'name@example.com',
-                                hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                                prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF0D9488)),
+                                hintStyle: const TextStyle(
+                                  color: Color(0xFF94A3B8),
+                                  fontSize: 14,
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.email_outlined,
+                                  color: Color(0xFF0D9488),
+                                ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   borderSide: BorderSide.none,
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
                               ),
                             ),
                           ),
@@ -343,16 +375,29 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: TextField(
                               controller: _passwordController,
                               obscureText: true,
-                              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
                               decoration: InputDecoration(
                                 hintText: '••••••••',
-                                hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                                prefixIcon: const Icon(Icons.lock_outline_rounded, color: Color(0xFF0D9488)),
+                                hintStyle: const TextStyle(
+                                  color: Color(0xFF94A3B8),
+                                  fontSize: 14,
+                                ),
+                                prefixIcon: const Icon(
+                                  Icons.lock_outline_rounded,
+                                  color: Color(0xFF0D9488),
+                                ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
                                   borderSide: BorderSide.none,
                                 ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
                               ),
                             ),
                           ),
@@ -367,7 +412,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: TextButton.styleFrom(
                                   padding: EdgeInsets.zero,
                                   minimumSize: Size.zero,
-                                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
                                 ),
                                 child: const Text(
                                   'Forgot Password?',
@@ -386,48 +432,64 @@ class _LoginScreenState extends State<LoginScreen> {
 
                           // Main Embossed Button
                           _isLoading
-                              ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D9488)))
+                              ? const Center(
+                                child: CircularProgressIndicator(
+                                  color: Color(0xFF0D9488),
+                                ),
+                              )
                               : Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(16),
-                                    gradient: const LinearGradient(
-                                      colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(0xFF0D9488).withValues(alpha: 0.4),
-                                        offset: const Offset(0, 6),
-                                        blurRadius: 16,
-                                      ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFF0D9488),
+                                      Color(0xFF0F766E),
                                     ],
                                   ),
-                                  child: ElevatedButton(
-                                    onPressed: _handleAuth,
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.transparent,
-                                      shadowColor: Colors.transparent,
-                                      padding: const EdgeInsets.symmetric(vertical: 16),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(
+                                        0xFF0D9488,
+                                      ).withValues(alpha: 0.4),
+                                      offset: const Offset(0, 6),
+                                      blurRadius: 16,
                                     ),
-                                    child: Text(
-                                      _isLogin ? 'LOG IN' : 'SIGN UP',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 15,
-                                        color: Colors.white,
-                                        letterSpacing: 0.5,
-                                      ),
+                                  ],
+                                ),
+                                child: ElevatedButton(
+                                  onPressed: _handleAuth,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _isLogin ? 'LOG IN' : 'SIGN UP',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
+                                      color: Colors.white,
+                                      letterSpacing: 0.5,
                                     ),
                                   ),
                                 ),
+                              ),
 
                           const SizedBox(height: 14),
 
                           // Toggle Login/SignUp
                           TextButton(
-                            onPressed: () => setState(() => _isLogin = !_isLogin),
+                            onPressed:
+                                () => setState(() => _isLogin = !_isLogin),
                             child: Text(
-                              _isLogin ? "Don't have an account? Sign Up" : "Already have an account? Log In",
+                              _isLogin
+                                  ? "Don't have an account? Sign Up"
+                                  : "Already have an account? Log In",
                               style: const TextStyle(
                                 color: Color(0xFF0F766E),
                                 fontWeight: FontWeight.bold,
@@ -440,12 +502,23 @@ class _LoginScreenState extends State<LoginScreen> {
                             padding: EdgeInsets.symmetric(vertical: 10),
                             child: Row(
                               children: [
-                                Expanded(child: Divider(color: Color(0xFFCBD5E1))),
+                                Expanded(
+                                  child: Divider(color: Color(0xFFCBD5E1)),
+                                ),
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: 10),
-                                  child: Text('OR', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 11, fontWeight: FontWeight.bold)),
+                                  child: Text(
+                                    'OR',
+                                    style: TextStyle(
+                                      color: Color(0xFF94A3B8),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
-                                Expanded(child: Divider(color: Color(0xFFCBD5E1))),
+                                Expanded(
+                                  child: Divider(color: Color(0xFFCBD5E1)),
+                                ),
                               ],
                             ),
                           ),
@@ -463,13 +536,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               ],
                             ),
                             child: OutlinedButton.icon(
-                              onPressed: _isLoading ? null : _handleGoogleSignIn,
+                              onPressed:
+                                  _isLoading ? null : _handleGoogleSignIn,
                               icon: Image.network(
                                 'https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png',
                                 height: 20,
                                 width: 20,
                                 errorBuilder: (context, error, stackTrace) {
-                                  return const Icon(Icons.g_mobiledata, size: 22, color: Color(0xFF0D9488));
+                                  return const Icon(
+                                    Icons.g_mobiledata,
+                                    size: 22,
+                                    color: Color(0xFF0D9488),
+                                  );
                                 },
                               ),
                               label: const Text(
@@ -482,9 +560,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: Colors.white,
-                                side: const BorderSide(color: Color(0xFFCBD5E1)),
-                                padding: const EdgeInsets.symmetric(vertical: 14),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                side: const BorderSide(
+                                  color: Color(0xFFCBD5E1),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
                               ),
                             ),
                           ),

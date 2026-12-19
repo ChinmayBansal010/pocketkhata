@@ -7,28 +7,45 @@ class PersonalWorkspaceService {
   final DatabaseReference _remindersRef;
 
   PersonalWorkspaceService({required String uid})
-      : _notesRef = FirebaseDatabase.instance.ref().child(uid).child('personalWorkspace').child('notes'),
-        _remindersRef = FirebaseDatabase.instance.ref().child(uid).child('personalWorkspace').child('reminders');
+    : _notesRef = FirebaseDatabase.instance
+          .ref()
+          .child(uid)
+          .child('personalWorkspace')
+          .child('notes'),
+      _remindersRef = FirebaseDatabase.instance
+          .ref()
+          .child(uid)
+          .child('personalWorkspace')
+          .child('reminders');
 
   Stream<List<PersonalNote>> get notesStream => _notesRef.onValue.map((event) {
     final data = event.snapshot.value;
     if (data is! Map) return <PersonalNote>[];
     return data.entries
         .where((entry) => entry.value is Map)
-        .map((entry) => PersonalNote.fromMap(entry.key.toString(), entry.value as Map))
+        .map(
+          (entry) =>
+              PersonalNote.fromMap(entry.key.toString(), entry.value as Map),
+        )
         .toList()
       ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
   });
 
-  Stream<List<PersonalReminder>> get remindersStream => _remindersRef.onValue.map((event) {
-    final data = event.snapshot.value;
-    if (data is! Map) return <PersonalReminder>[];
-    return data.entries
-        .where((entry) => entry.value is Map)
-        .map((entry) => PersonalReminder.fromMap(entry.key.toString(), entry.value as Map))
-        .toList()
-      ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
-  });
+  Stream<List<PersonalReminder>> get remindersStream =>
+      _remindersRef.onValue.map((event) {
+        final data = event.snapshot.value;
+        if (data is! Map) return <PersonalReminder>[];
+        return data.entries
+            .where((entry) => entry.value is Map)
+            .map(
+              (entry) => PersonalReminder.fromMap(
+                entry.key.toString(),
+                entry.value as Map,
+              ),
+            )
+            .toList()
+          ..sort((a, b) => a.eventDate.compareTo(b.eventDate));
+      });
 
   Future<void> saveNote(PersonalNote note) async {
     final id = note.id.isEmpty ? _notesRef.push().key! : note.id;
@@ -46,8 +63,10 @@ class PersonalWorkspaceService {
   Future<void> updateReminder(PersonalReminder reminder) =>
       _remindersRef.child(reminder.id).set(reminder.toMap());
 
-  Future<void> setReminderCompleted(PersonalReminder reminder, bool completed) =>
-      _remindersRef.child(reminder.id).child('completed').set(completed);
+  Future<void> setReminderCompleted(
+    PersonalReminder reminder,
+    bool completed,
+  ) => _remindersRef.child(reminder.id).child('completed').set(completed);
 
   Future<void> deleteReminder(String id) => _remindersRef.child(id).remove();
 }

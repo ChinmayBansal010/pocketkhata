@@ -7,8 +7,10 @@ import '../models/personal_reminder.dart';
 class ReminderNotificationService {
   ReminderNotificationService._();
 
-  static final ReminderNotificationService instance = ReminderNotificationService._();
-  final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  static final ReminderNotificationService instance =
+      ReminderNotificationService._();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
   bool get _notificationsSupported =>
@@ -25,28 +27,57 @@ class ReminderNotificationService {
       iOS: DarwinInitializationSettings(),
     );
     await _plugin.initialize(settings);
-    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final android =
+        _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
     await android?.requestNotificationsPermission();
-    final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
+    final ios =
+        _plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >();
     await ios?.requestPermissions(alert: true, badge: true, sound: true);
     _initialized = true;
   }
 
   int _notificationId(String id, int alertIndex) {
-    final base = id.codeUnits.fold<int>(17, (value, unit) => (value * 31 + unit) & 0x3fffffff);
+    final base = id.codeUnits.fold<int>(
+      17,
+      (value, unit) => (value * 31 + unit) & 0x3fffffff,
+    );
     return (base + alertIndex) & 0x7fffffff;
   }
 
   DateTime _nextOccurrence(PersonalReminder reminder, DateTime now) {
     final source = reminder.eventDate;
     if (!reminder.isYearly) {
-      return DateTime(source.year, source.month, source.day, reminder.hour, reminder.minute);
+      return DateTime(
+        source.year,
+        source.month,
+        source.day,
+        reminder.hour,
+        reminder.minute,
+      );
     }
     var year = now.year;
-    var candidate = DateTime(year, source.month, source.day, reminder.hour, reminder.minute);
+    var candidate = DateTime(
+      year,
+      source.month,
+      source.day,
+      reminder.hour,
+      reminder.minute,
+    );
     if (candidate.isBefore(now)) {
       year++;
-      candidate = DateTime(year, source.month, source.day, reminder.hour, reminder.minute);
+      candidate = DateTime(
+        year,
+        source.month,
+        source.day,
+        reminder.hour,
+        reminder.minute,
+      );
     }
     return candidate;
   }
@@ -60,15 +91,19 @@ class ReminderNotificationService {
     final now = DateTime.now();
     final days = [...reminder.alertDays]..sort((a, b) => b.compareTo(a));
     final firstEvent = _nextOccurrence(reminder, now);
-    final occurrences = reminder.isYearly
-        ? List.generate(5, (index) => DateTime(
-              firstEvent.year + index,
-              reminder.eventDate.month,
-              reminder.eventDate.day,
-              reminder.hour,
-              reminder.minute,
-            ))
-        : [firstEvent];
+    final occurrences =
+        reminder.isYearly
+            ? List.generate(
+              5,
+              (index) => DateTime(
+                firstEvent.year + index,
+                reminder.eventDate.month,
+                reminder.eventDate.day,
+                reminder.hour,
+                reminder.minute,
+              ),
+            )
+            : [firstEvent];
 
     for (var yearIndex = 0; yearIndex < occurrences.length; yearIndex++) {
       final event = occurrences[yearIndex];
@@ -79,13 +114,16 @@ class ReminderNotificationService {
         await _plugin.zonedSchedule(
           _notificationId(reminder.id, yearIndex * 12 + alertIndex),
           reminder.title,
-          reminder.description.isEmpty ? _labelFor(reminder, days[alertIndex]) : reminder.description,
+          reminder.description.isEmpty
+              ? _labelFor(reminder, days[alertIndex])
+              : reminder.description,
           scheduled,
           const NotificationDetails(
             android: AndroidNotificationDetails(
               'personal_reminders',
               'Personal reminders',
-              channelDescription: 'Notes, reminders, birthdays and anniversaries',
+              channelDescription:
+                  'Notes, reminders, birthdays and anniversaries',
               importance: Importance.max,
               priority: Priority.high,
             ),

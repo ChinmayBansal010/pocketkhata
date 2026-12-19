@@ -52,9 +52,10 @@ class PersonalReminder {
       ),
       hour: (map['hour'] as num?)?.toInt() ?? 9,
       minute: (map['minute'] as num?)?.toInt() ?? 0,
-      alertDays: rawAlerts is List
-          ? rawAlerts.map((value) => (value as num).toInt()).toList()
-          : [0],
+      alertDays:
+          rawAlerts is List
+              ? rawAlerts.map((value) => (value as num).toInt()).toList()
+              : [0],
       repeat: map['repeat']?.toString() ?? 'Never',
       completed: map['completed'] == true,
       createdAt: DateTime.fromMillisecondsSinceEpoch(

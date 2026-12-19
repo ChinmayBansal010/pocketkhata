@@ -52,7 +52,9 @@ class HomeScreenState extends State<HomeScreen> {
     if (contacts.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No customer records available to export')),
+          const SnackBar(
+            content: Text('No customer records available to export'),
+          ),
         );
       }
       return;
@@ -73,56 +75,75 @@ class HomeScreenState extends State<HomeScreen> {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Reset Password', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-        content: Text(
-          email.isNotEmpty
-              ? 'Send a password reset email to $email?'
-              : 'Send a password reset link to your account email address?',
-          style: const TextStyle(color: Color(0xFF334155), fontSize: 13),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final messenger = ScaffoldMessenger.of(context);
-              Navigator.pop(context);
-              if (email.isNotEmpty) {
-                try {
-                  await _authService.sendPasswordResetEmail(email);
-                  if (mounted && messenger.mounted) {
-                    messenger.showSnackBar(
-                      SnackBar(
-                        backgroundColor: const Color(0xFF16A34A),
-                        content: Text('Password reset link sent to $email. Please check your inbox.'),
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (mounted && messenger.mounted) {
-                    messenger.showSnackBar(
-                      SnackBar(
-                        backgroundColor: const Color(0xFFDC2626),
-                        content: Text('Error: ${e.toString().split(']').last.trim()}'),
-                      ),
-                    );
-                  }
-                }
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF008080),
-              foregroundColor: Colors.white,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text('Send Email', style: TextStyle(fontWeight: FontWeight.bold)),
+            title: const Text(
+              'Reset Password',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0F172A),
+              ),
+            ),
+            content: Text(
+              email.isNotEmpty
+                  ? 'Send a password reset email to $email?'
+                  : 'Send a password reset link to your account email address?',
+              style: const TextStyle(color: Color(0xFF334155), fontSize: 13),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Color(0xFF64748B)),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  Navigator.pop(context);
+                  if (email.isNotEmpty) {
+                    try {
+                      await _authService.sendPasswordResetEmail(email);
+                      if (mounted && messenger.mounted) {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            backgroundColor: const Color(0xFF16A34A),
+                            content: Text(
+                              'Password reset link sent to $email. Please check your inbox.',
+                            ),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted && messenger.mounted) {
+                        messenger.showSnackBar(
+                          SnackBar(
+                            backgroundColor: const Color(0xFFDC2626),
+                            content: Text(
+                              'Error: ${e.toString().split(']').last.trim()}',
+                            ),
+                          ),
+                        );
+                      }
+                    }
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF008080),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text(
+                  'Send Email',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -159,20 +180,23 @@ class HomeScreenState extends State<HomeScreen> {
                   _buildLargeScreenHeader(),
                   _buildLargeScreenTabToggle(),
                   Expanded(
-                    child: _currentIndex == 0
-                        ? _buildCustomersTabContent(isLargeScreen: true)
-                        : _buildGroupsTabContent(isLargeScreen: true),
+                    child:
+                        _currentIndex == 0
+                            ? _buildCustomersTabContent(isLargeScreen: true)
+                            : _buildGroupsTabContent(isLargeScreen: true),
                   ),
                 ],
               ),
             ),
           ),
-          const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFE2E8F0)),
+          const VerticalDivider(
+            width: 1,
+            thickness: 1,
+            color: Color(0xFFE2E8F0),
+          ),
 
           // Right Workspace Pane (Detail View / Dashboard)
-          Expanded(
-            child: _buildRightWorkspacePane(),
-          ),
+          Expanded(child: _buildRightWorkspacePane()),
         ],
       ),
     );
@@ -195,7 +219,11 @@ class HomeScreenState extends State<HomeScreen> {
               color: const Color(0xFFE0F2F1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF008080), size: 24),
+            child: const Icon(
+              Icons.account_balance_wallet_rounded,
+              color: Color(0xFF008080),
+              size: 24,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -213,16 +241,25 @@ class HomeScreenState extends State<HomeScreen> {
                 if (userEmail.isNotEmpty)
                   Text(
                     userEmail,
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: Color(0xFF64748B),
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
               ],
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF64748B), size: 20),
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              color: Color(0xFF64748B),
+              size: 20,
+            ),
             color: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             onSelected: (value) {
               if (value == 'export') {
                 _exportMasterExcel();
@@ -232,38 +269,72 @@ class HomeScreenState extends State<HomeScreen> {
                 _authService.signOut();
               }
             },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'export',
-                child: Row(
-                  children: [
-                    Icon(Icons.description_outlined, color: Color(0xFF008080), size: 18),
-                    SizedBox(width: 10),
-                    Text('Export Master Excel', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF0F172A))),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'reset',
-                child: Row(
-                  children: [
-                    Icon(Icons.lock_reset_rounded, color: Color(0xFF008080), size: 18),
-                    SizedBox(width: 10),
-                    Text('Reset Password', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF0F172A))),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout_rounded, color: Color(0xFFDC2626), size: 18),
-                    SizedBox(width: 10),
-                    Text('Log Out', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFDC2626))),
-                  ],
-                ),
-              ),
-            ],
+            itemBuilder:
+                (context) => [
+                  const PopupMenuItem(
+                    value: 'export',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.description_outlined,
+                          color: Color(0xFF008080),
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Export Master Excel',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'reset',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.lock_reset_rounded,
+                          color: Color(0xFF008080),
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Reset Password',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'logout',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.logout_rounded,
+                          color: Color(0xFFDC2626),
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Log Out',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFFDC2626),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
           ),
         ],
       ),
@@ -282,21 +353,28 @@ class HomeScreenState extends State<HomeScreen> {
         children: [
           Expanded(
             child: InkWell(
-              onTap: () => setState(() {
-                _currentIndex = 0;
-                _selectedGroupId = null;
-                _searchController.clear();
-                _searchQuery = '';
-              }),
+              onTap:
+                  () => setState(() {
+                    _currentIndex = 0;
+                    _selectedGroupId = null;
+                    _searchController.clear();
+                    _searchQuery = '';
+                  }),
               borderRadius: BorderRadius.circular(10),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: _currentIndex == 0 ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
-                  boxShadow: _currentIndex == 0
-                      ? [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4)]
-                      : null,
+                  boxShadow:
+                      _currentIndex == 0
+                          ? [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 4,
+                            ),
+                          ]
+                          : null,
                 ),
                 child: Center(
                   child: Text(
@@ -304,7 +382,10 @@ class HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: _currentIndex == 0 ? const Color(0xFF008080) : const Color(0xFF64748B),
+                      color:
+                          _currentIndex == 0
+                              ? const Color(0xFF008080)
+                              : const Color(0xFF64748B),
                     ),
                   ),
                 ),
@@ -313,21 +394,28 @@ class HomeScreenState extends State<HomeScreen> {
           ),
           Expanded(
             child: InkWell(
-              onTap: () => setState(() {
-                _currentIndex = 1;
-                _selectedContactId = null;
-                _searchController.clear();
-                _searchQuery = '';
-              }),
+              onTap:
+                  () => setState(() {
+                    _currentIndex = 1;
+                    _selectedContactId = null;
+                    _searchController.clear();
+                    _searchQuery = '';
+                  }),
               borderRadius: BorderRadius.circular(10),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: _currentIndex == 1 ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
-                  boxShadow: _currentIndex == 1
-                      ? [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4)]
-                      : null,
+                  boxShadow:
+                      _currentIndex == 1
+                          ? [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 4,
+                            ),
+                          ]
+                          : null,
                 ),
                 child: Center(
                   child: Text(
@@ -335,7 +423,10 @@ class HomeScreenState extends State<HomeScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
-                      color: _currentIndex == 1 ? const Color(0xFF008080) : const Color(0xFF64748B),
+                      color:
+                          _currentIndex == 1
+                              ? const Color(0xFF008080)
+                              : const Color(0xFF64748B),
                     ),
                   ),
                 ),
@@ -393,7 +484,11 @@ class HomeScreenState extends State<HomeScreen> {
                       color: Color(0xFFE0F2F1),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.account_balance_wallet_rounded, size: 64, color: Color(0xFF008080)),
+                    child: const Icon(
+                      Icons.account_balance_wallet_rounded,
+                      size: 64,
+                      color: Color(0xFF008080),
+                    ),
                   ),
                   const SizedBox(height: 20),
                   const Text(
@@ -431,7 +526,11 @@ class HomeScreenState extends State<HomeScreen> {
                       children: [
                         const Text(
                           'Overall Net Financial Position',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF64748B)),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF64748B),
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -439,15 +538,23 @@ class HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
-                            color: netTotal >= 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A),
+                            color:
+                                netTotal >= 0
+                                    ? const Color(0xFFDC2626)
+                                    : const Color(0xFF16A34A),
                           ),
                         ),
                         Text(
-                          netTotal >= 0 ? "You Gave More (Net Receivable)" : "You Got More (Net Payable)",
+                          netTotal >= 0
+                              ? "You Gave More (Net Receivable)"
+                              : "You Got More (Net Payable)",
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: netTotal >= 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A),
+                            color:
+                                netTotal >= 0
+                                    ? const Color(0xFFDC2626)
+                                    : const Color(0xFF16A34A),
                           ),
                         ),
                         const SizedBox(height: 20),
@@ -455,17 +562,35 @@ class HomeScreenState extends State<HomeScreen> {
                           children: [
                             Expanded(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFEF2F2),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                                  border: Border.all(
+                                    color: const Color(0xFFFCA5A5),
+                                  ),
                                 ),
                                 child: Column(
                                   children: [
-                                    const Text("You'll Get", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF991B1B))),
+                                    const Text(
+                                      "You'll Get",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF991B1B),
+                                      ),
+                                    ),
                                     const SizedBox(height: 4),
-                                    Text('₹$totalGet', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFFDC2626))),
+                                    Text(
+                                      '₹$totalGet',
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFFDC2626),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -473,17 +598,35 @@ class HomeScreenState extends State<HomeScreen> {
                             const SizedBox(width: 16),
                             Expanded(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF0FDF4),
                                   borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: const Color(0xFF86EFAC)),
+                                  border: Border.all(
+                                    color: const Color(0xFF86EFAC),
+                                  ),
                                 ),
                                 child: Column(
                                   children: [
-                                    const Text("You'll Give", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF166534))),
+                                    const Text(
+                                      "You'll Give",
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF166534),
+                                      ),
+                                    ),
                                     const SizedBox(height: 4),
-                                    Text('₹$totalGive', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF16A34A))),
+                                    Text(
+                                      '₹$totalGive',
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF16A34A),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -505,7 +648,10 @@ class HomeScreenState extends State<HomeScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF008080),
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -516,20 +662,33 @@ class HomeScreenState extends State<HomeScreen> {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF008080),
                           side: const BorderSide(color: Color(0xFF008080)),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       OutlinedButton.icon(
                         onPressed: _openNotesReminders,
-                        icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                        icon: const Icon(
+                          Icons.notifications_active_outlined,
+                          size: 18,
+                        ),
                         label: const Text('Notes & Reminders'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFF0F766E),
                           side: const BorderSide(color: Color(0xFF0F766E)),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ],
@@ -563,19 +722,27 @@ class HomeScreenState extends State<HomeScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.description_outlined, color: Color(0xFF008080)),
+            icon: const Icon(
+              Icons.description_outlined,
+              color: Color(0xFF008080),
+            ),
             tooltip: 'Export Master Excel Report',
             onPressed: _exportMasterExcel,
           ),
           IconButton(
-            icon: const Icon(Icons.notifications_active_outlined, color: Color(0xFF0F766E)),
+            icon: const Icon(
+              Icons.notifications_active_outlined,
+              color: Color(0xFF0F766E),
+            ),
             tooltip: 'Notes & Reminders',
             onPressed: _openNotesReminders,
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF475569)),
             color: Colors.white,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             onSelected: (value) {
               if (value == 'export') {
                 _exportMasterExcel();
@@ -585,38 +752,72 @@ class HomeScreenState extends State<HomeScreen> {
                 _authService.signOut();
               }
             },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'export',
-                child: Row(
-                  children: [
-                    Icon(Icons.description_outlined, color: Color(0xFF008080), size: 18),
-                    SizedBox(width: 10),
-                    Text('Export Master Excel', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF0F172A))),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'reset',
-                child: Row(
-                  children: [
-                    Icon(Icons.lock_reset_rounded, color: Color(0xFF008080), size: 18),
-                    SizedBox(width: 10),
-                    Text('Reset Password', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF0F172A))),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'logout',
-                child: Row(
-                  children: [
-                    Icon(Icons.logout_rounded, color: Color(0xFFDC2626), size: 18),
-                    SizedBox(width: 10),
-                    Text('Log Out', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFFDC2626))),
-                  ],
-                ),
-              ),
-            ],
+            itemBuilder:
+                (context) => [
+                  const PopupMenuItem(
+                    value: 'export',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.description_outlined,
+                          color: Color(0xFF008080),
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Export Master Excel',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'reset',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.lock_reset_rounded,
+                          color: Color(0xFF008080),
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Reset Password',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'logout',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.logout_rounded,
+                          color: Color(0xFFDC2626),
+                          size: 18,
+                        ),
+                        SizedBox(width: 10),
+                        Text(
+                          'Log Out',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFFDC2626),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
           ),
         ],
       ),
@@ -628,11 +829,16 @@ class HomeScreenState extends State<HomeScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _currentIndex == 0 ? _showAddContactDialog : _showAddGroupDialog,
+        onPressed:
+            _currentIndex == 0 ? _showAddContactDialog : _showAddGroupDialog,
         backgroundColor: const Color(0xFF008080),
         foregroundColor: Colors.white,
         elevation: 3,
-        icon: Icon(_currentIndex == 0 ? Icons.person_add_rounded : Icons.group_add_rounded),
+        icon: Icon(
+          _currentIndex == 0
+              ? Icons.person_add_rounded
+              : Icons.group_add_rounded,
+        ),
         label: Text(
           _currentIndex == 0 ? 'Add Customer' : 'Add Group',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
@@ -667,13 +873,22 @@ class HomeScreenState extends State<HomeScreen> {
             height: 62,
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.person_outline_rounded, color: Color(0xFF64748B)),
-                selectedIcon: Icon(Icons.person_rounded, color: Color(0xFF0F766E)),
+                icon: Icon(
+                  Icons.person_outline_rounded,
+                  color: Color(0xFF64748B),
+                ),
+                selectedIcon: Icon(
+                  Icons.person_rounded,
+                  color: Color(0xFF0F766E),
+                ),
                 label: 'Customers',
               ),
               NavigationDestination(
                 icon: Icon(Icons.groups_outlined, color: Color(0xFF64748B)),
-                selectedIcon: Icon(Icons.groups_rounded, color: Color(0xFF0F766E)),
+                selectedIcon: Icon(
+                  Icons.groups_rounded,
+                  color: Color(0xFF0F766E),
+                ),
                 label: 'Groups',
               ),
             ],
@@ -702,16 +917,23 @@ class HomeScreenState extends State<HomeScreen> {
                 stream: _dbService.contactsStream,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator(color: Color(0xFF008080)));
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF008080),
+                      ),
+                    );
                   }
 
                   final allContacts = snapshot.data ?? [];
 
                   // Filter out contacts that are in any group!
-                  final standaloneContacts = allContacts
-                      .where((c) => !groupedContactIds.contains(c.id))
-                      .where((c) => c.name.toLowerCase().contains(_searchQuery))
-                      .toList();
+                  final standaloneContacts =
+                      allContacts
+                          .where((c) => !groupedContactIds.contains(c.id))
+                          .where(
+                            (c) => c.name.toLowerCase().contains(_searchQuery),
+                          )
+                          .toList();
 
                   int totalGet = 0;
                   int totalGive = 0;
@@ -731,28 +953,34 @@ class HomeScreenState extends State<HomeScreen> {
                         giveAmount: totalGive,
                       ),
                       Expanded(
-                        child: standaloneContacts.isEmpty
-                            ? _buildEmptyState(
-                                icon: Icons.people_outline_rounded,
-                                message: _searchQuery.isEmpty
-                                    ? (allContacts.isNotEmpty && groupedContactIds.isNotEmpty
-                                        ? 'All customers are grouped in Groups'
-                                        : 'No customers added yet')
-                                    : 'No matching customers found',
-                              )
-                            : ListView.builder(
-                                padding: EdgeInsets.only(
-                                  left: 12,
-                                  right: 12,
-                                  top: 4,
-                                  bottom: isLargeScreen ? 30 : 100,
+                        child:
+                            standaloneContacts.isEmpty
+                                ? _buildEmptyState(
+                                  icon: Icons.people_outline_rounded,
+                                  message:
+                                      _searchQuery.isEmpty
+                                          ? (allContacts.isNotEmpty &&
+                                                  groupedContactIds.isNotEmpty
+                                              ? 'All customers are grouped in Groups'
+                                              : 'No customers added yet')
+                                          : 'No matching customers found',
+                                )
+                                : ListView.builder(
+                                  padding: EdgeInsets.only(
+                                    left: 12,
+                                    right: 12,
+                                    top: 4,
+                                    bottom: isLargeScreen ? 30 : 100,
+                                  ),
+                                  itemCount: standaloneContacts.length,
+                                  itemBuilder: (context, index) {
+                                    final contact = standaloneContacts[index];
+                                    return _buildContactCard(
+                                      contact,
+                                      isLargeScreen: isLargeScreen,
+                                    );
+                                  },
                                 ),
-                                itemCount: standaloneContacts.length,
-                                itemBuilder: (context, index) {
-                                  final contact = standaloneContacts[index];
-                                  return _buildContactCard(contact, isLargeScreen: isLargeScreen);
-                                },
-                              ),
                       ),
                     ],
                   );
@@ -779,14 +1007,22 @@ class HomeScreenState extends State<HomeScreen> {
               return StreamBuilder<List<GroupModel>>(
                 stream: _dbService.groupsStream,
                 builder: (context, groupsSnapshot) {
-                  if (groupsSnapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator(color: Color(0xFF008080)));
+                  if (groupsSnapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF008080),
+                      ),
+                    );
                   }
 
                   final groups = groupsSnapshot.data ?? [];
-                  final filtered = groups
-                      .where((g) => g.name.toLowerCase().contains(_searchQuery))
-                      .toList();
+                  final filtered =
+                      groups
+                          .where(
+                            (g) => g.name.toLowerCase().contains(_searchQuery),
+                          )
+                          .toList();
 
                   int overallGet = 0;
                   int overallGive = 0;
@@ -803,29 +1039,46 @@ class HomeScreenState extends State<HomeScreen> {
                         giveAmount: overallGive,
                       ),
                       Expanded(
-                        child: filtered.isEmpty
-                            ? _buildEmptyState(
-                                icon: Icons.groups_outlined,
-                                message: _searchQuery.isEmpty ? 'No groups created yet' : 'No matching groups found',
-                              )
-                            : ListView.builder(
-                                padding: EdgeInsets.only(
-                                  left: 12,
-                                  right: 12,
-                                  top: 4,
-                                  bottom: isLargeScreen ? 30 : 100,
-                                ),
-                                itemCount: filtered.length,
-                                itemBuilder: (context, index) {
-                                  final group = filtered[index];
-                                  final memberContacts = allContacts
-                                      .where((c) => group.memberIds.contains(c.id))
-                                      .toList();
-                                  final groupNet = memberContacts.fold<int>(0, (sum, c) => sum + c.balance);
+                        child:
+                            filtered.isEmpty
+                                ? _buildEmptyState(
+                                  icon: Icons.groups_outlined,
+                                  message:
+                                      _searchQuery.isEmpty
+                                          ? 'No groups created yet'
+                                          : 'No matching groups found',
+                                )
+                                : ListView.builder(
+                                  padding: EdgeInsets.only(
+                                    left: 12,
+                                    right: 12,
+                                    top: 4,
+                                    bottom: isLargeScreen ? 30 : 100,
+                                  ),
+                                  itemCount: filtered.length,
+                                  itemBuilder: (context, index) {
+                                    final group = filtered[index];
+                                    final memberContacts =
+                                        allContacts
+                                            .where(
+                                              (c) => group.memberIds.contains(
+                                                c.id,
+                                              ),
+                                            )
+                                            .toList();
+                                    final groupNet = memberContacts.fold<int>(
+                                      0,
+                                      (sum, c) => sum + c.balance,
+                                    );
 
-                                  return _buildGroupCard(group, memberContacts.length, groupNet, isLargeScreen: isLargeScreen);
-                                },
-                              ),
+                                    return _buildGroupCard(
+                                      group,
+                                      memberContacts.length,
+                                      groupNet,
+                                      isLargeScreen: isLargeScreen,
+                                    );
+                                  },
+                                ),
                       ),
                     ],
                   );
@@ -843,23 +1096,39 @@ class HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
       child: TextField(
         controller: _searchController,
-        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.w500),
+        style: const TextStyle(
+          color: Color(0xFF0F172A),
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF008080), size: 20),
-          suffixIcon: _searchQuery.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.clear_rounded, color: Color(0xFF64748B), size: 18),
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() => _searchQuery = '');
-                  },
-                )
-              : null,
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            color: Color(0xFF008080),
+            size: 20,
+          ),
+          suffixIcon:
+              _searchQuery.isNotEmpty
+                  ? IconButton(
+                    icon: const Icon(
+                      Icons.clear_rounded,
+                      color: Color(0xFF64748B),
+                      size: 18,
+                    ),
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                    },
+                  )
+                  : null,
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 10,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
@@ -883,7 +1152,8 @@ class HomeScreenState extends State<HomeScreen> {
     required int giveAmount,
   }) {
     final netBalance = getAmount - giveAmount;
-    final netColor = netBalance >= 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A);
+    final netColor =
+        netBalance >= 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -908,11 +1178,19 @@ class HomeScreenState extends State<HomeScreen> {
             children: [
               const Text(
                 "You'll Get",
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF991B1B)),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF991B1B),
+                ),
               ),
               Text(
                 '₹$getAmount',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFFDC2626)),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFDC2626),
+                ),
               ),
             ],
           ),
@@ -922,11 +1200,19 @@ class HomeScreenState extends State<HomeScreen> {
             children: [
               const Text(
                 "You'll Give",
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF166534)),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF166534),
+                ),
               ),
               Text(
                 '₹$giveAmount',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF16A34A)),
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF16A34A),
+                ),
               ),
             ],
           ),
@@ -936,11 +1222,19 @@ class HomeScreenState extends State<HomeScreen> {
             children: [
               const Text(
                 'Net Total',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF475569)),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF475569),
+                ),
               ),
               Text(
                 '₹${netBalance.abs()}',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: netColor),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: netColor,
+                ),
               ),
             ],
           ),
@@ -950,17 +1244,24 @@ class HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildContactCard(Contact contact, {required bool isLargeScreen}) {
-    final balanceColor = contact.balance >= 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A);
-    final balanceText = contact.balance >= 0
-        ? "You'll Get: ₹${contact.balance.abs()}"
-        : "You'll Give: ₹${contact.balance.abs()}";
+    final balanceColor =
+        contact.balance >= 0
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF16A34A);
+    final balanceText =
+        contact.balance >= 0
+            ? "You'll Get: ₹${contact.balance.abs()}"
+            : "You'll Give: ₹${contact.balance.abs()}";
 
     final isSelected = isLargeScreen && _selectedContactId == contact.id;
 
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: isSelected ? const Color(0xFF008080) : const Color(0xFFE2E8F0), width: isSelected ? 2 : 1),
+        side: BorderSide(
+          color: isSelected ? const Color(0xFF008080) : const Color(0xFFE2E8F0),
+          width: isSelected ? 2 : 1,
+        ),
       ),
       elevation: 0,
       color: isSelected ? const Color(0xFFF0FDF4) : Colors.white,
@@ -978,21 +1279,37 @@ class HomeScreenState extends State<HomeScreen> {
         ),
         title: Text(
           contact.name,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: Color(0xFF0F172A),
+          ),
         ),
         subtitle: Text(
           balanceText,
-          style: TextStyle(color: balanceColor, fontWeight: FontWeight.w600, fontSize: 12),
+          style: TextStyle(
+            color: balanceColor,
+            fontWeight: FontWeight.w600,
+            fontSize: 12,
+          ),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: const Icon(Icons.description_outlined, color: Color(0xFF008080), size: 18),
+              icon: const Icon(
+                Icons.description_outlined,
+                color: Color(0xFF008080),
+                size: 18,
+              ),
               tooltip: 'Export Customer Excel Statement',
               onPressed: () => ExcelExportService.exportSingleCustomer(contact),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8), size: 20),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: Color(0xFF94A3B8),
+              size: 20,
+            ),
           ],
         ),
         onTap: () {
@@ -1002,7 +1319,11 @@ class HomeScreenState extends State<HomeScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => ContactDetailsScreen(uid: widget.uid, contactId: contact.id),
+                builder:
+                    (_) => ContactDetailsScreen(
+                      uid: widget.uid,
+                      contactId: contact.id,
+                    ),
               ),
             );
           }
@@ -1012,15 +1333,26 @@ class HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildGroupCard(GroupModel group, int memberCount, int groupNetBalance, {required bool isLargeScreen}) {
-    final balanceColor = groupNetBalance >= 0 ? const Color(0xFFDC2626) : const Color(0xFF16A34A);
+  Widget _buildGroupCard(
+    GroupModel group,
+    int memberCount,
+    int groupNetBalance, {
+    required bool isLargeScreen,
+  }) {
+    final balanceColor =
+        groupNetBalance >= 0
+            ? const Color(0xFFDC2626)
+            : const Color(0xFF16A34A);
 
     final isSelected = isLargeScreen && _selectedGroupId == group.id;
 
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: isSelected ? const Color(0xFF008080) : const Color(0xFFE2E8F0), width: isSelected ? 2 : 1),
+        side: BorderSide(
+          color: isSelected ? const Color(0xFF008080) : const Color(0xFFE2E8F0),
+          width: isSelected ? 2 : 1,
+        ),
       ),
       elevation: 0,
       color: isSelected ? const Color(0xFFF0FDF4) : Colors.white,
@@ -1035,7 +1367,11 @@ class HomeScreenState extends State<HomeScreen> {
         ),
         title: Text(
           group.name,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0F172A)),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+            color: Color(0xFF0F172A),
+          ),
         ),
         subtitle: Row(
           children: [
@@ -1048,11 +1384,19 @@ class HomeScreenState extends State<HomeScreen> {
             ),
             Text(
               '₹${groupNetBalance.abs()}',
-              style: TextStyle(color: balanceColor, fontWeight: FontWeight.bold, fontSize: 13),
+              style: TextStyle(
+                color: balanceColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
             ),
           ],
         ),
-        trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF94A3B8), size: 20),
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: Color(0xFF94A3B8),
+          size: 20,
+        ),
         onTap: () {
           if (isLargeScreen) {
             setState(() => _selectedGroupId = group.id);
@@ -1060,7 +1404,9 @@ class HomeScreenState extends State<HomeScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => GroupDetailsScreen(uid: widget.uid, groupId: group.id),
+                builder:
+                    (_) =>
+                        GroupDetailsScreen(uid: widget.uid, groupId: group.id),
               ),
             );
           }
@@ -1091,42 +1437,63 @@ class HomeScreenState extends State<HomeScreen> {
     final controller = TextEditingController();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('New Customer', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-        content: TextField(
-          controller: controller,
-          style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
-          decoration: InputDecoration(
-            hintText: 'Enter customer / contact name',
-            hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-            filled: true,
-            fillColor: const Color(0xFFF1F5F9),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-          ),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.trim().isNotEmpty) {
-                _dbService.addContact(controller.text.trim());
-                Navigator.pop(context);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF008080),
-              foregroundColor: Colors.white,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text('Add', style: TextStyle(fontWeight: FontWeight.bold)),
+            title: const Text(
+              'New Customer',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0F172A),
+              ),
+            ),
+            content: TextField(
+              controller: controller,
+              style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
+              decoration: InputDecoration(
+                hintText: 'Enter customer / contact name',
+                hintStyle: const TextStyle(
+                  color: Color(0xFF94A3B8),
+                  fontSize: 13,
+                ),
+                filled: true,
+                fillColor: const Color(0xFFF1F5F9),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              autofocus: true,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Color(0xFF64748B)),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  if (controller.text.trim().isNotEmpty) {
+                    _dbService.addContact(controller.text.trim());
+                    Navigator.pop(context);
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF008080),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text(
+                  'Add',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -1137,219 +1504,310 @@ class HomeScreenState extends State<HomeScreen> {
 
     showDialog(
       context: context,
-      builder: (context) => StreamBuilder<List<Contact>>(
-        stream: _dbService.contactsStream,
-        builder: (context, snapshot) {
-          final allContacts = snapshot.data ?? [];
+      builder:
+          (context) => StreamBuilder<List<Contact>>(
+            stream: _dbService.contactsStream,
+            builder: (context, snapshot) {
+              final allContacts = snapshot.data ?? [];
 
-          return StatefulBuilder(
-            builder: (context, setDialogState) {
-              return AlertDialog(
-                backgroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                title: const Text('New Group Khata', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-                content: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      TextField(
-                        controller: nameController,
-                        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
-                        decoration: InputDecoration(
-                          hintText: 'Group Name (e.g. Roommates)',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          filled: true,
-                          fillColor: const Color(0xFFF1F5F9),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                        ),
-                        autofocus: true,
+              return StatefulBuilder(
+                builder: (context, setDialogState) {
+                  return AlertDialog(
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    title: const Text(
+                      'New Group Khata',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0F172A),
                       ),
-                      const SizedBox(height: 10),
-                      TextField(
-                        controller: descController,
-                        style: const TextStyle(color: Color(0xFF0F172A), fontSize: 14),
-                        decoration: InputDecoration(
-                          hintText: 'Description (optional)',
-                          hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
-                          filled: true,
-                          fillColor: const Color(0xFFF1F5F9),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      const Text(
-                        'Select Members:',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Color(0xFF334155)),
-                      ),
-                      const SizedBox(height: 6),
-                      allContacts.isEmpty
-                          ? const Text(
-                              'No customers available yet. You can add members after creating the group.',
-                              style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                            )
-                          : Container(
-                              height: 180,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF8FAFC),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: nameController,
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 14,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Group Name (e.g. Roommates)',
+                              hintStyle: const TextStyle(
+                                color: Color(0xFF94A3B8),
+                                fontSize: 13,
                               ),
-                              child: ListView.builder(
-                                itemCount: allContacts.length,
-                                itemBuilder: (context, index) {
-                                  final contact = allContacts[index];
-                                  final isSelected = selectedMemberIds.contains(contact.id);
-
-                                  return CheckboxListTile(
-                                    dense: true,
-                                    activeColor: const Color(0xFF008080),
-                                    title: Text(
-                                      contact.name,
-                                      style: const TextStyle(color: Color(0xFF0F172A), fontWeight: FontWeight.w600, fontSize: 13),
-                                    ),
-                                    value: isSelected,
-                                    onChanged: (val) {
-                                      setDialogState(() {
-                                        if (val == true) {
-                                          selectedMemberIds.add(contact.id);
-                                        } else {
-                                          selectedMemberIds.remove(contact.id);
-                                        }
-                                      });
-                                    },
-                                  );
-                                },
+                              filled: true,
+                              fillColor: const Color(0xFFF1F5F9),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
                               ),
                             ),
-                    ],
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (nameController.text.trim().isNotEmpty) {
-                        _dbService.addGroup(
-                          nameController.text.trim(),
-                          descController.text.trim(),
-                          selectedMemberIds.toList(),
-                        );
-                        Navigator.pop(context);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF008080),
-                      foregroundColor: Colors.white,
+                            autofocus: true,
+                          ),
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: descController,
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 14,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Description (optional)',
+                              hintStyle: const TextStyle(
+                                color: Color(0xFF94A3B8),
+                                fontSize: 13,
+                              ),
+                              filled: true,
+                              fillColor: const Color(0xFFF1F5F9),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          const Text(
+                            'Select Members:',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                              color: Color(0xFF334155),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          allContacts.isEmpty
+                              ? const Text(
+                                'No customers available yet. You can add members after creating the group.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF64748B),
+                                ),
+                              )
+                              : Container(
+                                height: 180,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFF8FAFC),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: const Color(0xFFE2E8F0),
+                                  ),
+                                ),
+                                child: ListView.builder(
+                                  itemCount: allContacts.length,
+                                  itemBuilder: (context, index) {
+                                    final contact = allContacts[index];
+                                    final isSelected = selectedMemberIds
+                                        .contains(contact.id);
+
+                                    return CheckboxListTile(
+                                      dense: true,
+                                      activeColor: const Color(0xFF008080),
+                                      title: Text(
+                                        contact.name,
+                                        style: const TextStyle(
+                                          color: Color(0xFF0F172A),
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      value: isSelected,
+                                      onChanged: (val) {
+                                        setDialogState(() {
+                                          if (val == true) {
+                                            selectedMemberIds.add(contact.id);
+                                          } else {
+                                            selectedMemberIds.remove(
+                                              contact.id,
+                                            );
+                                          }
+                                        });
+                                      },
+                                    );
+                                  },
+                                ),
+                              ),
+                        ],
+                      ),
                     ),
-                    child: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                ],
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(color: Color(0xFF64748B)),
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          if (nameController.text.trim().isNotEmpty) {
+                            _dbService.addGroup(
+                              nameController.text.trim(),
+                              descController.text.trim(),
+                              selectedMemberIds.toList(),
+                            );
+                            Navigator.pop(context);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF008080),
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text(
+                          'Create Group',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          ),
     );
   }
 
   void _showDeleteContactDialog(Contact contact) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        title: Text('Delete ${contact.name}?', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-        content: const Text('All transactions for this customer will be permanently removed.', style: TextStyle(color: Color(0xFF334155))),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              _dbService.deleteContact(contact.id);
-              if (_selectedContactId == contact.id) {
-                setState(() => _selectedContactId = null);
-              }
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Colors.white,
+            title: Text(
+              'Delete ${contact.name}?',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0F172A),
+              ),
             ),
-            child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showDeleteGroupDialog(GroupModel group) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Delete ${group.name}?', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
-        content: const Text(
-          'Choose how you want to delete this group:',
-          style: TextStyle(color: Color(0xFF334155), fontSize: 13),
-        ),
-        actionsAlignment: MainAxisAlignment.center,
-        actions: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OutlinedButton(
-                onPressed: () {
-                  _dbService.deleteGroupOnly(group.id);
-                  if (_selectedGroupId == group.id) {
-                    setState(() => _selectedGroupId = null);
-                  }
-                  Navigator.pop(context);
-                },
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF008080)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
+            content: const Text(
+              'All transactions for this customer will be permanently removed.',
+              style: TextStyle(color: Color(0xFF334155)),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
                 child: const Text(
-                  'Delete Group Only (Keep Customers)',
-                  style: TextStyle(color: Color(0xFF008080), fontWeight: FontWeight.bold, fontSize: 13),
+                  'Cancel',
+                  style: TextStyle(color: Color(0xFF64748B)),
                 ),
               ),
-              const SizedBox(height: 8),
               ElevatedButton(
                 onPressed: () {
-                  _dbService.deleteGroupAndMembers(group.id, group.memberIds);
-                  if (_selectedGroupId == group.id) {
-                    setState(() => _selectedGroupId = null);
+                  _dbService.deleteContact(contact.id);
+                  if (_selectedContactId == contact.id) {
+                    setState(() => _selectedContactId = null);
                   }
                   Navigator.pop(context);
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFDC2626),
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 child: const Text(
-                  'Delete Group & All Member Customers',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  'Delete',
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
               ),
             ],
           ),
-        ],
-      ),
+    );
+  }
+
+  void _showDeleteGroupDialog(GroupModel group) {
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: Text(
+              'Delete ${group.name}?',
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0F172A),
+              ),
+            ),
+            content: const Text(
+              'Choose how you want to delete this group:',
+              style: TextStyle(color: Color(0xFF334155), fontSize: 13),
+            ),
+            actionsAlignment: MainAxisAlignment.center,
+            actions: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  OutlinedButton(
+                    onPressed: () {
+                      _dbService.deleteGroupOnly(group.id);
+                      if (_selectedGroupId == group.id) {
+                        setState(() => _selectedGroupId = null);
+                      }
+                      Navigator.pop(context);
+                    },
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: Color(0xFF008080)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Delete Group Only (Keep Customers)',
+                      style: TextStyle(
+                        color: Color(0xFF008080),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      _dbService.deleteGroupAndMembers(
+                        group.id,
+                        group.memberIds,
+                      );
+                      if (_selectedGroupId == group.id) {
+                        setState(() => _selectedGroupId = null);
+                      }
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFDC2626),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Delete Group & All Member Customers',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(color: Color(0xFF64748B)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
     );
   }
 }

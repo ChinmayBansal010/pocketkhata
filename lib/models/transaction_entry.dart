@@ -27,11 +27,7 @@ class TransactionEntry {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'note': note,
-      'amount': amount,
-      'time': time.toIso8601String(),
-    };
+    return {'note': note, 'amount': amount, 'time': time.toIso8601String()};
   }
 
   bool get isCredit => amount < 0;

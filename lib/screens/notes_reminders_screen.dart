@@ -53,7 +53,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -73,7 +75,10 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
           indicatorColor: _teal,
           tabs: const [
             Tab(icon: Icon(Icons.sticky_note_2_outlined), text: 'Notes'),
-            Tab(icon: Icon(Icons.notifications_active_outlined), text: 'Reminders'),
+            Tab(
+              icon: Icon(Icons.notifications_active_outlined),
+              text: 'Reminders',
+            ),
           ],
         ),
       ),
@@ -82,7 +87,8 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
         children: [_buildNotesTab(), _buildRemindersTab()],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _tabController.index == 0 ? _showNoteEditor : _showReminderEditor,
+        onPressed:
+            _tabController.index == 0 ? _showNoteEditor : _showReminderEditor,
         backgroundColor: _teal,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
@@ -98,14 +104,17 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator(color: _teal));
         }
-        final notes = (snapshot.data ?? []).where((note) {
-          final matchesFilter = _noteFilter == 'All' || note.category == _noteFilter;
-          final query = _noteSearch.toLowerCase();
-          final matchesSearch = query.isEmpty ||
-              note.title.toLowerCase().contains(query) ||
-              note.content.toLowerCase().contains(query);
-          return matchesFilter && matchesSearch;
-        }).toList();
+        final notes =
+            (snapshot.data ?? []).where((note) {
+              final matchesFilter =
+                  _noteFilter == 'All' || note.category == _noteFilter;
+              final query = _noteSearch.toLowerCase();
+              final matchesSearch =
+                  query.isEmpty ||
+                  note.title.toLowerCase().contains(query) ||
+                  note.content.toLowerCase().contains(query);
+              return matchesFilter && matchesSearch;
+            }).toList();
 
         return Column(
           children: [
@@ -120,16 +129,27 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                 ),
               ),
             ),
-            _buildChips(_categories, _noteFilter, (value) => setState(() => _noteFilter = value), includeAll: true),
+            _buildChips(
+              _categories,
+              _noteFilter,
+              (value) => setState(() => _noteFilter = value),
+              includeAll: true,
+            ),
             Expanded(
-              child: notes.isEmpty
-                  ? _emptyState(Icons.sticky_note_2_outlined, 'No notes found', 'Create a note to keep information handy.')
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                      itemCount: notes.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) => _noteCard(notes[index]),
-                    ),
+              child:
+                  notes.isEmpty
+                      ? _emptyState(
+                        Icons.sticky_note_2_outlined,
+                        'No notes found',
+                        'Create a note to keep information handy.',
+                      )
+                      : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                        itemCount: notes.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder:
+                            (context, index) => _noteCard(notes[index]),
+                      ),
             ),
           ],
         );
@@ -150,16 +170,33 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
             children: [
               Row(
                 children: [
-                  Expanded(child: Text(note.title, style: const TextStyle(fontWeight: FontWeight.bold, color: _ink, fontSize: 15))),
+                  Expanded(
+                    child: Text(
+                      note.title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: _ink,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
                   _categoryBadge(note.category),
                 ],
               ),
               if (note.content.trim().isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(note.content, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF475569), height: 1.4)),
+                Text(
+                  note.content,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Color(0xFF475569), height: 1.4),
+                ),
               ],
               const SizedBox(height: 10),
-              Text('Updated ${DateFormat('dd MMM yyyy, hh:mm a').format(note.updatedAt)}', style: const TextStyle(color: _muted, fontSize: 11)),
+              Text(
+                'Updated ${DateFormat('dd MMM yyyy, hh:mm a').format(note.updatedAt)}',
+                style: const TextStyle(color: _muted, fontSize: 11),
+              ),
             ],
           ),
         ),
@@ -175,40 +212,55 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
           return const Center(child: CircularProgressIndicator(color: _teal));
         }
         final reminders = snapshot.data ?? [];
-        final visible = reminders.where((reminder) {
-          switch (_reminderFilter) {
-            case 'Upcoming':
-              return !reminder.completed && _nextDate(reminder).isAfter(DateTime.now());
-            case 'Today':
-              return !reminder.completed && DateUtils.isSameDay(_nextDate(reminder), DateTime.now());
-            case 'Birthdays':
-              return reminder.type == 'Birthday';
-            case 'Anniversaries':
-              return reminder.type == 'Anniversary';
-            case 'Completed':
-              return reminder.completed;
-            default:
-              return true;
-          }
-        }).toList();
+        final visible =
+            reminders.where((reminder) {
+              switch (_reminderFilter) {
+                case 'Upcoming':
+                  return !reminder.completed &&
+                      _nextDate(reminder).isAfter(DateTime.now());
+                case 'Today':
+                  return !reminder.completed &&
+                      DateUtils.isSameDay(_nextDate(reminder), DateTime.now());
+                case 'Birthdays':
+                  return reminder.type == 'Birthday';
+                case 'Anniversaries':
+                  return reminder.type == 'Anniversary';
+                case 'Completed':
+                  return reminder.completed;
+                default:
+                  return true;
+              }
+            }).toList();
 
         return Column(
           children: [
             _buildChips(
-              const ['Today', 'Upcoming', 'Birthdays', 'Anniversaries', 'Completed'],
+              const [
+                'Today',
+                'Upcoming',
+                'Birthdays',
+                'Anniversaries',
+                'Completed',
+              ],
               _reminderFilter,
               (value) => setState(() => _reminderFilter = value),
               includeAll: true,
             ),
             Expanded(
-              child: visible.isEmpty
-                  ? _emptyState(Icons.notifications_none_rounded, 'Nothing here yet', 'Add a reminder, birthday or anniversary.')
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-                      itemCount: visible.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) => _reminderCard(visible[index]),
-                    ),
+              child:
+                  visible.isEmpty
+                      ? _emptyState(
+                        Icons.notifications_none_rounded,
+                        'Nothing here yet',
+                        'Add a reminder, birthday or anniversary.',
+                      )
+                      : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
+                        itemCount: visible.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
+                        itemBuilder:
+                            (context, index) => _reminderCard(visible[index]),
+                      ),
             ),
           ],
         );
@@ -218,21 +270,40 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
 
   DateTime _nextDate(PersonalReminder reminder) {
     if (!reminder.isYearly) {
-      return DateTime(reminder.eventDate.year, reminder.eventDate.month, reminder.eventDate.day, reminder.hour, reminder.minute);
+      return DateTime(
+        reminder.eventDate.year,
+        reminder.eventDate.month,
+        reminder.eventDate.day,
+        reminder.hour,
+        reminder.minute,
+      );
     }
     final now = DateTime.now();
-    var result = DateTime(now.year, reminder.eventDate.month, reminder.eventDate.day, reminder.hour, reminder.minute);
+    var result = DateTime(
+      now.year,
+      reminder.eventDate.month,
+      reminder.eventDate.day,
+      reminder.hour,
+      reminder.minute,
+    );
     if (result.isBefore(now)) {
-      result = DateTime(now.year + 1, reminder.eventDate.month, reminder.eventDate.day, reminder.hour, reminder.minute);
+      result = DateTime(
+        now.year + 1,
+        reminder.eventDate.month,
+        reminder.eventDate.day,
+        reminder.hour,
+        reminder.minute,
+      );
     }
     return result;
   }
 
   Widget _reminderCard(PersonalReminder reminder) {
     final next = _nextDate(reminder);
-    final color = reminder.type == 'Birthday'
-        ? const Color(0xFF7C3AED)
-        : reminder.type == 'Anniversary'
+    final color =
+        reminder.type == 'Birthday'
+            ? const Color(0xFF7C3AED)
+            : reminder.type == 'Anniversary'
             ? const Color(0xFFDB2777)
             : _teal;
     return Card(
@@ -247,7 +318,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
               onChanged: (value) async {
                 await _service.setReminderCompleted(reminder, value ?? false);
                 if (value == true) {
-                  await ReminderNotificationService.instance.cancel(reminder.id);
+                  await ReminderNotificationService.instance.cancel(
+                    reminder.id,
+                  );
                 } else {
                   await ReminderNotificationService.instance.schedule(reminder);
                 }
@@ -267,7 +340,10 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                             style: TextStyle(
                               color: reminder.completed ? _muted : _ink,
                               fontWeight: FontWeight.bold,
-                              decoration: reminder.completed ? TextDecoration.lineThrough : null,
+                              decoration:
+                                  reminder.completed
+                                      ? TextDecoration.lineThrough
+                                      : null,
                             ),
                           ),
                         ),
@@ -276,14 +352,21 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                     ),
                     if (reminder.description.isNotEmpty) ...[
                       const SizedBox(height: 5),
-                      Text(reminder.description, style: const TextStyle(color: _muted, fontSize: 12)),
+                      Text(
+                        reminder.description,
+                        style: const TextStyle(color: _muted, fontSize: 12),
+                      ),
                     ],
                     const SizedBox(height: 8),
                     Text(
                       reminder.isYearly
                           ? 'Next: ${DateFormat('dd MMM').format(next)} • Every year'
                           : DateFormat('dd MMM yyyy • hh:mm a').format(next),
-                      style: const TextStyle(color: _muted, fontSize: 12, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        color: _muted,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -297,7 +380,11 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
             IconButton(
               tooltip: 'Delete reminder',
               onPressed: () => _confirmDeleteReminder(reminder),
-              icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFDC2626), size: 20),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: Color(0xFFDC2626),
+                size: 20,
+              ),
             ),
           ],
         ),
@@ -305,7 +392,12 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
     );
   }
 
-  Widget _buildChips(List<String> values, String selected, ValueChanged<String> onSelected, {bool includeAll = false}) {
+  Widget _buildChips(
+    List<String> values,
+    String selected,
+    ValueChanged<String> onSelected, {
+    bool includeAll = false,
+  }) {
     final items = includeAll ? ['All', ...values] : values;
     return SizedBox(
       height: 48,
@@ -321,8 +413,17 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
             selected: selected == value,
             onSelected: (_) => onSelected(value),
             selectedColor: const Color(0xFFCCFBF1),
-            labelStyle: TextStyle(color: selected == value ? _teal : _muted, fontWeight: FontWeight.w600, fontSize: 12),
-            side: BorderSide(color: selected == value ? const Color(0xFF99F6E4) : const Color(0xFFE2E8F0)),
+            labelStyle: TextStyle(
+              color: selected == value ? _teal : _muted,
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            side: BorderSide(
+              color:
+                  selected == value
+                      ? const Color(0xFF99F6E4)
+                      : const Color(0xFFE2E8F0),
+            ),
           );
         },
       ),
@@ -332,8 +433,18 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
   Widget _categoryBadge(String value, {Color color = _teal}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: color.withValues(alpha: 0.09), borderRadius: BorderRadius.circular(20)),
-      child: Text(value, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        value,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 
@@ -346,9 +457,20 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
           children: [
             Icon(icon, size: 52, color: const Color(0xFFCBD5E1)),
             const SizedBox(height: 12),
-            Text(title, style: const TextStyle(color: _ink, fontWeight: FontWeight.bold, fontSize: 16)),
+            Text(
+              title,
+              style: const TextStyle(
+                color: _ink,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
             const SizedBox(height: 5),
-            Text(subtitle, textAlign: TextAlign.center, style: const TextStyle(color: _muted, fontSize: 13)),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: _muted, fontSize: 13),
+            ),
           ],
         ),
       ),
@@ -361,38 +483,67 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
     var category = note?.category ?? 'Personal';
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(note == null ? 'New Note' : 'Edit Note'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(controller: titleController, autofocus: true, decoration: const InputDecoration(labelText: 'Title')),
-                const SizedBox(height: 12),
-                TextField(controller: contentController, minLines: 4, maxLines: 8, decoration: const InputDecoration(labelText: 'Write your note')),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: category,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                  items: _categories.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-                  onChanged: (value) => setDialogState(() => category = value ?? category),
+      builder:
+          (dialogContext) => StatefulBuilder(
+            builder:
+                (context, setDialogState) => AlertDialog(
+                  title: Text(note == null ? 'New Note' : 'Edit Note'),
+                  content: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextField(
+                          controller: titleController,
+                          autofocus: true,
+                          decoration: const InputDecoration(labelText: 'Title'),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: contentController,
+                          minLines: 4,
+                          maxLines: 8,
+                          decoration: const InputDecoration(
+                            labelText: 'Write your note',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          initialValue: category,
+                          decoration: const InputDecoration(
+                            labelText: 'Category',
+                          ),
+                          items:
+                              _categories
+                                  .map(
+                                    (value) => DropdownMenuItem(
+                                      value: value,
+                                      child: Text(value),
+                                    ),
+                                  )
+                                  .toList(),
+                          onChanged:
+                              (value) => setDialogState(
+                                () => category = value ?? category,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        if (titleController.text.trim().isEmpty) return;
+                        Navigator.pop(dialogContext, true);
+                      },
+                      child: const Text('Save'),
+                    ),
+                  ],
                 ),
-              ],
-            ),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () {
-                if (titleController.text.trim().isEmpty) return;
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        ),
-      ),
     );
     if (saved == true) {
       final value = PersonalNote(
@@ -410,102 +561,166 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
 
   Future<void> _showReminderEditor({PersonalReminder? reminder}) async {
     final titleController = TextEditingController(text: reminder?.title ?? '');
-    final descriptionController = TextEditingController(text: reminder?.description ?? '');
+    final descriptionController = TextEditingController(
+      text: reminder?.description ?? '',
+    );
     var type = reminder?.type ?? 'Reminder';
-    var date = reminder?.eventDate ?? DateTime.now().add(const Duration(days: 1));
-    var time = TimeOfDay(hour: reminder?.hour ?? 9, minute: reminder?.minute ?? 0);
+    var date =
+        reminder?.eventDate ?? DateTime.now().add(const Duration(days: 1));
+    var time = TimeOfDay(
+      hour: reminder?.hour ?? 9,
+      minute: reminder?.minute ?? 0,
+    );
     var alertDays = List<int>.from(reminder?.alertDays ?? [7, 1, 0]);
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(reminder == null ? 'New Reminder' : 'Edit Reminder'),
-          content: SizedBox(
-            width: 440,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(controller: titleController, autofocus: true, decoration: const InputDecoration(labelText: 'Title')),
-                  const SizedBox(height: 12),
-                  TextField(controller: descriptionController, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Description (optional)')),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: type,
-                    decoration: const InputDecoration(labelText: 'Type'),
-                    items: _reminderTypes.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-                    onChanged: (value) => setDialogState(() => type = value ?? type),
+      builder:
+          (dialogContext) => StatefulBuilder(
+            builder:
+                (context, setDialogState) => AlertDialog(
+                  title: Text(
+                    reminder == null ? 'New Reminder' : 'Edit Reminder',
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final picked = await showDatePicker(
-                        context: dialogContext,
-                        initialDate: date,
-                        firstDate: DateTime(1900),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) {
-                        setDialogState(() => date = picked);
-                      }
-                    },
-                    icon: const Icon(Icons.calendar_month_outlined),
-                    label: Text(type == 'Birthday' || type == 'Anniversary'
-                        ? DateFormat('dd MMMM').format(date)
-                        : DateFormat('dd MMM yyyy').format(date)),
-                  ),
-                  const SizedBox(height: 4),
-                  if (type == 'Reminder')
-                    OutlinedButton.icon(
-                      onPressed: () async {
-                        final picked = await showTimePicker(context: dialogContext, initialTime: time);
-                        if (picked != null) {
-                          setDialogState(() => time = picked);
-                        }
-                      },
-                      icon: const Icon(Icons.schedule_rounded),
-                      label: Text(time.format(dialogContext)),
+                  content: SizedBox(
+                    width: 440,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: titleController,
+                            autofocus: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Title',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: descriptionController,
+                            minLines: 2,
+                            maxLines: 4,
+                            decoration: const InputDecoration(
+                              labelText: 'Description (optional)',
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            initialValue: type,
+                            decoration: const InputDecoration(
+                              labelText: 'Type',
+                            ),
+                            items:
+                                _reminderTypes
+                                    .map(
+                                      (value) => DropdownMenuItem(
+                                        value: value,
+                                        child: Text(value),
+                                      ),
+                                    )
+                                    .toList(),
+                            onChanged:
+                                (value) =>
+                                    setDialogState(() => type = value ?? type),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: () async {
+                              final picked = await showDatePicker(
+                                context: dialogContext,
+                                initialDate: date,
+                                firstDate: DateTime(1900),
+                                lastDate: DateTime(2100),
+                              );
+                              if (picked != null) {
+                                setDialogState(() => date = picked);
+                              }
+                            },
+                            icon: const Icon(Icons.calendar_month_outlined),
+                            label: Text(
+                              type == 'Birthday' || type == 'Anniversary'
+                                  ? DateFormat('dd MMMM').format(date)
+                                  : DateFormat('dd MMM yyyy').format(date),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          if (type == 'Reminder')
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                final picked = await showTimePicker(
+                                  context: dialogContext,
+                                  initialTime: time,
+                                );
+                                if (picked != null) {
+                                  setDialogState(() => time = picked);
+                                }
+                              },
+                              icon: const Icon(Icons.schedule_rounded),
+                              label: Text(time.format(dialogContext)),
+                            ),
+                          const SizedBox(height: 10),
+                          const Text(
+                            'Notify me',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: _ink,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              for (final option
+                                  in const {
+                                    0: 'On day',
+                                    1: '1 day',
+                                    3: '3 days',
+                                    7: '7 days',
+                                    14: '14 days',
+                                    30: '30 days',
+                                  }.entries)
+                                FilterChip(
+                                  label: Text(option.value),
+                                  selected: alertDays.contains(option.key),
+                                  onSelected:
+                                      (selected) => setDialogState(() {
+                                        if (selected) {
+                                          alertDays.add(option.key);
+                                        } else {
+                                          alertDays.remove(option.key);
+                                        }
+                                      }),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Select multiple alerts if needed.',
+                            style: TextStyle(color: _muted, fontSize: 11),
+                          ),
+                        ],
+                      ),
                     ),
-                  const SizedBox(height: 10),
-                  const Text('Notify me', style: TextStyle(fontWeight: FontWeight.bold, color: _ink)),
-                  const SizedBox(height: 5),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      for (final option in const {0: 'On day', 1: '1 day', 3: '3 days', 7: '7 days', 14: '14 days', 30: '30 days'}.entries)
-                        FilterChip(
-                          label: Text(option.value),
-                          selected: alertDays.contains(option.key),
-                          onSelected: (selected) => setDialogState(() {
-                            if (selected) {
-                              alertDays.add(option.key);
-                            } else {
-                              alertDays.remove(option.key);
-                            }
-                          }),
-                        ),
-                    ],
                   ),
-                  const SizedBox(height: 4),
-                  const Text('Select multiple alerts if needed.', style: TextStyle(color: _muted, fontSize: 11)),
-                ],
-              ),
-            ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(dialogContext, false),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        if (titleController.text.trim().isEmpty ||
+                            alertDays.isEmpty) {
+                          return;
+                        }
+                        Navigator.pop(dialogContext, true);
+                      },
+                      child: const Text('Save'),
+                    ),
+                  ],
+                ),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-            FilledButton(
-              onPressed: () {
-                if (titleController.text.trim().isEmpty || alertDays.isEmpty) return;
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        ),
-      ),
     );
     if (saved == true) {
       final value = PersonalReminder(
@@ -559,19 +774,26 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
 
   Future<bool> _confirmDelete(String message) async {
     return await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirm deletion'),
-        content: Text(message),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFDC2626)),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    ) ?? false;
+          context: context,
+          builder:
+              (context) => AlertDialog(
+                title: const Text('Confirm deletion'),
+                content: Text(message),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text('Cancel'),
+                  ),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFDC2626),
+                    ),
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+        ) ??
+        false;
   }
 }
