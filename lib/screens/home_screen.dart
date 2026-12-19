@@ -1,5 +1,4 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/contact.dart';
 import '../models/group.dart';
 import '../services/auth_service.dart';
@@ -91,12 +90,13 @@ class HomeScreenState extends State<HomeScreen> {
           ),
           ElevatedButton(
             onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(context);
               if (email.isNotEmpty) {
                 try {
                   await _authService.sendPasswordResetEmail(email);
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                  if (mounted && messenger.mounted) {
+                    messenger.showSnackBar(
                       SnackBar(
                         backgroundColor: const Color(0xFF16A34A),
                         content: Text('Password reset link sent to $email. Please check your inbox.'),
@@ -104,8 +104,8 @@ class HomeScreenState extends State<HomeScreen> {
                     );
                   }
                 } catch (e) {
-                  if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
+                  if (mounted && messenger.mounted) {
+                    messenger.showSnackBar(
                       SnackBar(
                         backgroundColor: const Color(0xFFDC2626),
                         content: Text('Error: ${e.toString().split(']').last.trim()}'),
