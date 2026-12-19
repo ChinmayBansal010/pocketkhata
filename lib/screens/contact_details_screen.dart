@@ -43,7 +43,7 @@ class ContactDetailsScreenState extends State<ContactDetailsScreen> {
   void _addTransaction(bool isGive) {
     final note = _noteController.text.trim();
     final amount = int.tryParse(_amountController.text.trim()) ?? 0;
-    if (note.isEmpty || amount <= 0) return;
+    if (amount <= 0) return;
 
     final finalAmount = isGive ? amount : -amount;
     _dbService.addTransaction(widget.contactId, note, finalAmount);
