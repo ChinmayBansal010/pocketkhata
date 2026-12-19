@@ -7,6 +7,7 @@ import '../services/database_service.dart';
 import '../services/excel_export_service.dart';
 import 'contact_details_screen.dart';
 import 'group_details_screen.dart';
+import 'notes_reminders_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String uid;
@@ -38,6 +39,13 @@ class HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _openNotesReminders() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => NotesRemindersScreen(uid: widget.uid)),
+    );
   }
 
   void _exportMasterExcel() async {
@@ -512,6 +520,18 @@ class HomeScreenState extends State<HomeScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                       ),
+                      const SizedBox(width: 12),
+                      OutlinedButton.icon(
+                        onPressed: _openNotesReminders,
+                        icon: const Icon(Icons.notifications_active_outlined, size: 18),
+                        label: const Text('Notes & Reminders'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF0F766E),
+                          side: const BorderSide(color: Color(0xFF0F766E)),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -546,6 +566,11 @@ class HomeScreenState extends State<HomeScreen> {
             icon: const Icon(Icons.description_outlined, color: Color(0xFF008080)),
             tooltip: 'Export Master Excel Report',
             onPressed: _exportMasterExcel,
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications_active_outlined, color: Color(0xFF0F766E)),
+            tooltip: 'Notes & Reminders',
+            onPressed: _openNotesReminders,
           ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF475569)),
