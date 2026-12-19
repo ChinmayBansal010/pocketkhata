@@ -261,17 +261,40 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                 ),
               ),
             ),
-            _buildChips(
-              const [
-                'Today',
-                'Upcoming',
-                'Birthdays',
-                'Anniversaries',
-                'Completed',
-              ],
-              _reminderFilter,
-              (value) => setState(() => _reminderFilter = value),
-              includeAll: true,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: DropdownButtonFormField<String>(
+                initialValue: _reminderFilter,
+                decoration: InputDecoration(
+                  labelText: 'Filter reminders',
+                  prefixIcon: const Icon(Icons.filter_list_rounded),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                items: const [
+                  'All',
+                  'Today',
+                  'Upcoming',
+                  'Birthdays',
+                  'Anniversaries',
+                  'Completed',
+                ].map(
+                  (value) => DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  ),
+                ).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _reminderFilter = value);
+                  }
+                },
+              ),
             ),
             Expanded(
               child:
