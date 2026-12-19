@@ -22,7 +22,10 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   late final GovernmentHolidayService _service;
   late final Future<void> _seedFuture;
   late final StreamSubscription<List<GovernmentHoliday>> _holidaySubscription;
+  late final StreamSubscription<List<Map<String, dynamic>>> _historySubscription;
   final Map<String, int> _knownUpdateTimes = {};
+  final Set<String> _knownHistoryIds = {};
+  bool _historyInitialized = false;
   int _selectedYear = DateTime.now().year < 2027 ? 2027 : DateTime.now().year;
   int _selectedMonth = DateTime.now().month;
   DateTime _selectedDay = DateTime.now();
@@ -43,11 +46,39 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             .scheduleGovernmentHoliday(holiday);
       }
     });
+    _historySubscription = _service.allHistoryStream.listen((entries) {
+      if (!_historyInitialized) {
+        _knownHistoryIds.addAll(
+          entries.map((entry) => entry['id'].toString()),
+        );
+        _historyInitialized = true;
+        return;
+      }
+      for (final entry in entries) {
+        final id = entry['id']?.toString() ?? '';
+        if (id.isEmpty || !_knownHistoryIds.add(id)) continue;
+        if (entry['changedBy']?.toString() == widget.uid) continue;
+        final value =
+            entry['newValue'] is Map
+                ? Map<String, dynamic>.from(entry['newValue'] as Map)
+                : <String, dynamic>{};
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Holiday calendar updated: ${value['title'] ?? 'Government holiday'}',
+              ),
+            ),
+          );
+        }
+      }
+    });
   }
 
   @override
   void dispose() {
     _holidaySubscription.cancel();
+    _historySubscription.cancel();
     super.dispose();
   }
 
