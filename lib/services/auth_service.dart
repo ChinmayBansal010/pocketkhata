@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -34,7 +35,7 @@ class AuthService {
 
       return await _auth.signInWithCredential(credential);
     } catch (e) {
-      print('Error during Google Sign-In: $e');
+      debugPrint('Error during Google Sign-In: $e');
       return null;
     }
   }
@@ -47,7 +48,7 @@ class AuthService {
         password: password,
       );
     } catch (e) {
-      print('Error during Email Sign-In: $e');
+      debugPrint('Error during Email Sign-In: $e');
       rethrow;
     }
   }
@@ -60,7 +61,7 @@ class AuthService {
         password: password,
       );
     } catch (e) {
-      print('Error during Email Sign-Up: $e');
+      debugPrint('Error during Email Sign-Up: $e');
       rethrow;
     }
   }
@@ -70,7 +71,7 @@ class AuthService {
     try {
       await _auth.sendPasswordResetEmail(email: email.trim());
     } catch (e) {
-      print('Error sending password reset email: $e');
+      debugPrint('Error sending password reset email: $e');
       rethrow;
     }
   }
