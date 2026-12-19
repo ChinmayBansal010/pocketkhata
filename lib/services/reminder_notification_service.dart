@@ -11,8 +11,13 @@ class ReminderNotificationService {
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
+  bool get _notificationsSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
   Future<void> initialize() async {
-    if (_initialized || kIsWeb) return;
+    if (_initialized || !_notificationsSupported) return;
     tzdata.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
     const settings = InitializationSettings(
@@ -47,7 +52,7 @@ class ReminderNotificationService {
   }
 
   Future<void> schedule(PersonalReminder reminder) async {
-    if (kIsWeb) return;
+    if (!_notificationsSupported) return;
     await initialize();
     await cancel(reminder.id);
     if (reminder.completed) return;
@@ -99,7 +104,7 @@ class ReminderNotificationService {
   }
 
   Future<void> cancel(String id) async {
-    if (kIsWeb) return;
+    if (!_notificationsSupported) return;
     await initialize();
     for (var index = 0; index < 60; index++) {
       await _plugin.cancel(_notificationId(id, index));
@@ -107,7 +112,7 @@ class ReminderNotificationService {
   }
 
   Future<void> rescheduleAll(List<PersonalReminder> reminders) async {
-    if (kIsWeb) return;
+    if (!_notificationsSupported) return;
     await initialize();
     for (final reminder in reminders) {
       await schedule(reminder);
