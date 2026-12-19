@@ -25,6 +25,7 @@ class ContactDetailsScreen extends StatefulWidget {
 class ContactDetailsScreenState extends State<ContactDetailsScreen> {
   late final DatabaseService _dbService;
   final TextEditingController _noteController = TextEditingController();
+  final TextEditingController _amountController = TextEditingController();
 
   @override
   void initState() {
@@ -35,46 +36,24 @@ class ContactDetailsScreenState extends State<ContactDetailsScreen> {
   @override
   void dispose() {
     _noteController.dispose();
+    _amountController.dispose();
     super.dispose();
   }
 
   void _addTransaction(bool isGive) {
-    if (_noteController.text.trim().isNotEmpty) {
-      final text = _noteController.text.trim();
-      final parts = text.split(' ');
-      int amount = 0;
-      String note = text;
+    final note = _noteController.text.trim();
+    final amount = int.tryParse(_amountController.text.trim()) ?? 0;
+    if (note.isEmpty || amount <= 0) return;
 
-      if (parts.length > 1) {
-        amount = int.tryParse(parts.last) ?? 0;
-        if (amount != 0) {
-          note = parts.sublist(0, parts.length - 1).join(' ');
-        }
-      } else {
-        amount = int.tryParse(parts.first) ?? 0;
-        note = amount != 0 ? "Entry" : parts.first;
-      }
-
-      if (amount == 0) return;
-
-      final finalAmount = isGive ? amount : -amount;
-      _dbService.addTransaction(widget.contactId, note, finalAmount);
-      _noteController.clear();
-      FocusScope.of(context).unfocus();
-    }
+    final finalAmount = isGive ? amount : -amount;
+    _dbService.addTransaction(widget.contactId, note, finalAmount);
+    _noteController.clear();
+    _amountController.clear();
+    FocusScope.of(context).unfocus();
   }
 
   void _appendQuickAmount(int value) {
-    final current = _noteController.text.trim();
-    final parts = current.split(' ');
-    if (parts.length > 1 && int.tryParse(parts.last) != null) {
-      final note = parts.sublist(0, parts.length - 1).join(' ');
-      _noteController.text = '$note $value';
-    } else if (current.isNotEmpty && int.tryParse(current) == null) {
-      _noteController.text = '$current $value';
-    } else {
-      _noteController.text = '$value';
-    }
+    _amountController.text = value.toString();
   }
 
   @override
@@ -449,10 +428,33 @@ class ContactDetailsScreenState extends State<ContactDetailsScreen> {
             ),
             TextField(
               controller: _noteController,
+              textCapitalization: TextCapitalization.sentences,
               style: GoogleFonts.poppins(color: const Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.w500),
               decoration: InputDecoration(
-                hintText: 'Note & amount (e.g. Tea 20 or 500)',
+                hintText: 'Note / Item name',
                 hintStyle: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontSize: 13),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _amountController,
+              keyboardType: TextInputType.number,
+              style: GoogleFonts.poppins(color: const Color(0xFF0F172A), fontSize: 14, fontWeight: FontWeight.w500),
+              decoration: InputDecoration(
+                hintText: 'Amount (₹)',
+                hintStyle: GoogleFonts.poppins(color: const Color(0xFF94A3B8), fontSize: 13),
+                prefixText: '₹ ',
                 filled: true,
                 fillColor: const Color(0xFFF8FAFC),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
