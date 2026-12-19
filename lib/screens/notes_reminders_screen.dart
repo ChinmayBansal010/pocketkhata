@@ -38,6 +38,9 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
       if (mounted) setState(() {});
     });
     ReminderNotificationService.instance.initialize();
+    _service.remindersStream.first.then(
+      ReminderNotificationService.instance.rescheduleAll,
+    );
   }
 
   @override
@@ -171,7 +174,6 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
           return const Center(child: CircularProgressIndicator(color: _teal));
         }
         final reminders = snapshot.data ?? [];
-        ReminderNotificationService.instance.rescheduleAll(reminders);
         final visible = reminders.where((reminder) {
           switch (_reminderFilter) {
             case 'Upcoming':
