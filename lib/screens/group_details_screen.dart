@@ -511,7 +511,9 @@ class GroupDetailsScreenState extends State<GroupDetailsScreen> {
                 onPressed: () {
                   _dbService.deleteGroupOnly(group.id);
                   Navigator.pop(context); // Pop dialog
-                  if (!widget.isEmbedded) Navigator.pop(context); // Pop details screen
+                  if (!widget.isEmbedded) {
+                    Navigator.pop(context);
+                  } // Pop details screen
                 },
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Color(0xFF008080)),
@@ -528,7 +530,9 @@ class GroupDetailsScreenState extends State<GroupDetailsScreen> {
                 onPressed: () {
                   _dbService.deleteGroupAndMembers(group.id, group.memberIds);
                   Navigator.pop(context); // Pop dialog
-                  if (!widget.isEmbedded) Navigator.pop(context); // Pop details screen
+                  if (!widget.isEmbedded) {
+                    Navigator.pop(context);
+                  } // Pop details screen
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFDC2626),
