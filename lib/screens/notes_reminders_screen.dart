@@ -4,6 +4,7 @@ import '../models/personal_note.dart';
 import '../models/personal_reminder.dart';
 import '../services/personal_workspace_service.dart';
 import '../services/reminder_notification_service.dart';
+import 'government_leaves_screen.dart';
 
 class NotesRemindersScreen extends StatefulWidget {
   final String uid;
@@ -234,6 +235,32 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
 
         return Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => GovernmentLeavesScreen(uid: widget.uid),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.calendar_month_rounded),
+                  label: const Text('Delhi Government Leaves'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: _teal,
+                    side: const BorderSide(color: Color(0xFF99F6E4)),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             _buildChips(
               const [
                 'Today',
