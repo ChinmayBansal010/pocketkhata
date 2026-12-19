@@ -180,8 +180,11 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                       )
                       .length;
 
-              return Column(
-                children: [
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1440),
+                  child: Column(
+                    children: [
                   _buildYearSelector(),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -257,7 +260,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                             : _buildHolidayList(visible),
                   ),
                   const SizedBox(height: 76),
-                ],
+                    ],
+                  ),
+                ),
               );
             },
           );
@@ -451,21 +456,27 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
           ),
         ),
         const SizedBox(height: 6),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: GridView.builder(
-                shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: cells,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisSpacing: 4,
-              crossAxisSpacing: 4,
-              childAspectRatio: 1.15,
-            ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final calendarWidth = constraints.maxWidth < 600
+                ? constraints.maxWidth
+                : 980.0;
+            final cellAspectRatio = constraints.maxWidth < 600 ? 1.05 : 1.8;
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: calendarWidth),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: cells,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 7,
+                      mainAxisSpacing: 6,
+                      crossAxisSpacing: 6,
+                      childAspectRatio: cellAspectRatio,
+                    ),
             itemBuilder: (context, index) {
               final day = index - firstWeekday + 2;
               if (day < 1 || day > daysInMonth) {
@@ -522,12 +533,14 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                   ),
                 ),
               );
-                },
+                    },
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
-        const Divider(height: 22, color: Color(0xFFE2E8F0)),
+        const Divider(height: 18, color: Color(0xFFE2E8F0)),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Row(
@@ -549,7 +562,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             ],
           ),
         ),
-        Expanded(
+        SizedBox(
+          height: selectedHolidays.isEmpty ? 132 : 190,
           child:
               selectedHolidays.isEmpty
                   ? _messageState(
