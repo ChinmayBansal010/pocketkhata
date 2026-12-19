@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../models/government_holiday.dart';
@@ -20,6 +21,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
 
   late final GovernmentHolidayService _service;
   late final Future<void> _seedFuture;
+  late final StreamSubscription<List<GovernmentHoliday>> _holidaySubscription;
+  final Map<String, int> _knownUpdateTimes = {};
   int _selectedYear = DateTime.now().year < 2027 ? 2027 : DateTime.now().year;
   int _selectedMonth = DateTime.now().month;
   DateTime _selectedDay = DateTime.now();
@@ -32,18 +35,20 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
     _service = GovernmentHolidayService();
     _seedFuture = _service.ensureSeeded();
     _selectedDay = DateTime(_selectedYear, _selectedMonth, 1);
-    _scheduleInitialNotifications();
-  }
-
-  Future<void> _scheduleInitialNotifications() async {
-    try {
-      await _seedFuture;
-      final holidays = await _service.holidaysStream.first;
+    _holidaySubscription = _service.holidaysStream.listen((holidays) {
       for (final holiday in holidays) {
-        await ReminderNotificationService.instance
+        if (_knownUpdateTimes[holiday.id] == holiday.updatedAt) continue;
+        _knownUpdateTimes[holiday.id] = holiday.updatedAt;
+        ReminderNotificationService.instance
             .scheduleGovernmentHoliday(holiday);
       }
-    } catch (_) {}
+    });
+  }
+
+  @override
+  void dispose() {
+    _holidaySubscription.cancel();
+    super.dispose();
   }
 
   void _showMessage(String message) {
@@ -232,7 +237,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   }
 
   Widget _buildYearSelector() {
-    final years = List<int>.generate(11, (index) => 2026 + index);
+    final years = List<int>.generate(21, (index) => 2020 + index);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Row(
@@ -398,8 +403,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
               'Mon',
@@ -620,6 +625,11 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                 holiday.isCancelled ? _muted : categoryColor,
               ),
               if (holiday.isCancelled) _tag('Cancelled', const Color(0xFFDC2626)),
+              if (holiday.notificationReference.isNotEmpty)
+                Text(
+                  'Order: ${holiday.notificationReference}',
+                  style: const TextStyle(color: _muted, fontSize: 10),
+                ),
             ],
           ),
         ),
