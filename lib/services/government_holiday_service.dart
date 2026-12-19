@@ -36,14 +36,11 @@ class GovernmentHolidayService {
         final data = event.snapshot.value;
         if (data is! Map) return <Map<String, dynamic>>[];
         final entries =
-            data.entries
-                .where((entry) => entry.value is Map)
-                .map((entry) {
-                  final value = Map<String, dynamic>.from(entry.value as Map);
-                  value['id'] = entry.key.toString();
-                  return value;
-                })
-                .toList();
+            data.entries.where((entry) => entry.value is Map).map((entry) {
+              final value = Map<String, dynamic>.from(entry.value as Map);
+              value['id'] = entry.key.toString();
+              return value;
+            }).toList();
         entries.sort(
           (a, b) => ((b['changedAt'] as num?)?.toInt() ?? 0).compareTo(
             (a['changedAt'] as num?)?.toInt() ?? 0,
@@ -61,7 +58,8 @@ class GovernmentHolidayService {
                 .where(
                   (entry) =>
                       entry.value is Map &&
-                      (entry.value as Map)['holidayId']?.toString() == holidayId,
+                      (entry.value as Map)['holidayId']?.toString() ==
+                          holidayId,
                 )
                 .map((entry) {
                   final value = Map<String, dynamic>.from(entry.value as Map);
@@ -84,7 +82,7 @@ class GovernmentHolidayService {
     final now = DateTime.now().millisecondsSinceEpoch;
     final seed = <String, dynamic>{};
     for (final item in _seedEntries) {
-      final id = item[0]!;
+      final id = item[0];
       seed[id] = {
         'id': id,
         'title': item[1],
@@ -113,7 +111,9 @@ class GovernmentHolidayService {
     required String uid,
   }) async {
     final reference =
-        holiday.id.isEmpty ? _holidaysRef.push() : _holidaysRef.child(holiday.id);
+        holiday.id.isEmpty
+            ? _holidaysRef.push()
+            : _holidaysRef.child(holiday.id);
     final id = reference.key!;
     final oldSnapshot = await reference.get();
     final oldValue =
@@ -131,9 +131,7 @@ class GovernmentHolidayService {
       createdAt: (oldValue?['createdAt'] as num?)?.toInt() ?? now,
       updatedAt: now,
       sourceUrl:
-          holiday.sourceUrl.isEmpty
-              ? officialSourceUrl
-              : holiday.sourceUrl,
+          holiday.sourceUrl.isEmpty ? officialSourceUrl : holiday.sourceUrl,
     );
 
     await reference.set(saved.toMap());
@@ -206,12 +204,7 @@ class GovernmentHolidayService {
       'Gazetted',
     ],
     ['2027_gazetted_12', 'Janmashtami (Vaishnav)', '2027-08-25', 'Gazetted'],
-    [
-      '2027_gazetted_13',
-      'Mahatma Gandhi’s Birthday',
-      '2027-10-02',
-      'Gazetted',
-    ],
+    ['2027_gazetted_13', 'Mahatma Gandhi’s Birthday', '2027-10-02', 'Gazetted'],
     ['2027_gazetted_14', 'Dussehra (Vijaya Dashmi)', '2027-10-09', 'Gazetted'],
     [
       '2027_gazetted_15',
@@ -301,7 +294,12 @@ class GovernmentHolidayService {
       '2027-09-04',
       'Restricted',
     ],
-    ['2027_restricted_20', 'Onam or Thiru Onam Day', '2027-09-12', 'Restricted'],
+    [
+      '2027_restricted_20',
+      'Onam or Thiru Onam Day',
+      '2027-09-12',
+      'Restricted',
+    ],
     ['2027_restricted_21', 'Dusshera (Saptami)', '2027-10-06', 'Restricted'],
     ['2027_restricted_22', 'Dusshera (Mahashtami)', '2027-10-07', 'Restricted'],
     ['2027_restricted_23', 'Dusshera (Mahanavmi)', '2027-10-08', 'Restricted'],

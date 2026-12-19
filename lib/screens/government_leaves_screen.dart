@@ -22,7 +22,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   late final GovernmentHolidayService _service;
   late final Future<void> _seedFuture;
   late final StreamSubscription<List<GovernmentHoliday>> _holidaySubscription;
-  late final StreamSubscription<List<Map<String, dynamic>>> _historySubscription;
+  late final StreamSubscription<List<Map<String, dynamic>>>
+  _historySubscription;
   final Map<String, int> _knownUpdateTimes = {};
   final Set<String> _knownHistoryIds = {};
   bool _historyInitialized = false;
@@ -42,15 +43,14 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
       for (final holiday in holidays) {
         if (_knownUpdateTimes[holiday.id] == holiday.updatedAt) continue;
         _knownUpdateTimes[holiday.id] = holiday.updatedAt;
-        await ReminderNotificationService.instance
-            .scheduleGovernmentHoliday(holiday);
+        await ReminderNotificationService.instance.scheduleGovernmentHoliday(
+          holiday,
+        );
       }
     });
     _historySubscription = _service.allHistoryStream.listen((entries) {
       if (!_historyInitialized) {
-        _knownHistoryIds.addAll(
-          entries.map((entry) => entry['id'].toString()),
-        );
+        _knownHistoryIds.addAll(entries.map((entry) => entry['id'].toString()));
         _historyInitialized = true;
         return;
       }
@@ -84,9 +84,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -120,9 +120,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             );
           }
           if (seedSnapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(color: _teal),
-            );
+            return const Center(child: CircularProgressIndicator(color: _teal));
           }
           return StreamBuilder<List<GovernmentHoliday>>(
             stream: _service.holidaysStream,
@@ -145,23 +143,24 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                       .where((holiday) => holiday.date.year == _selectedYear)
                       .toList()
                     ..sort((a, b) => a.date.compareTo(b.date));
-              final visible = yearHolidays.where((holiday) {
-                if (_categoryFilter == 'Cancelled') {
-                  return holiday.isCancelled;
-                }
-                if (_categoryFilter == 'All') return true;
-                return !holiday.isCancelled &&
-                    holiday.category == _categoryFilter;
-              }).toList();
+              final visible =
+                  yearHolidays.where((holiday) {
+                    if (_categoryFilter == 'Cancelled') {
+                      return holiday.isCancelled;
+                    }
+                    if (_categoryFilter == 'All') return true;
+                    return !holiday.isCancelled &&
+                        holiday.category == _categoryFilter;
+                  }).toList();
               final now = DateTime.now();
               final upcoming =
                   yearHolidays
                       .where(
                         (holiday) =>
                             !holiday.isCancelled &&
-                            !DateUtils.dateOnly(holiday.date).isBefore(
-                              DateUtils.dateOnly(now),
-                            ),
+                            !DateUtils.dateOnly(
+                              holiday.date,
+                            ).isBefore(DateUtils.dateOnly(now)),
                       )
                       .length;
               final gazetted =
@@ -376,10 +375,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
 
   Widget _buildCalendarView(List<GovernmentHoliday> holidays) {
     final firstWeekday = DateTime(_selectedYear, _selectedMonth, 1).weekday;
-    final daysInMonth = DateUtils.getDaysInMonth(
-      _selectedYear,
-      _selectedMonth,
-    );
+    final daysInMonth = DateUtils.getDaysInMonth(_selectedYear, _selectedMonth);
     final cells = firstWeekday - 1 + daysInMonth;
     final selectedHolidays =
         holidays
@@ -407,9 +403,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
               ),
               Expanded(
                 child: Text(
-                  DateFormat('MMMM yyyy').format(
-                    DateTime(_selectedYear, _selectedMonth),
-                  ),
+                  DateFormat(
+                    'MMMM yyyy',
+                  ).format(DateTime(_selectedYear, _selectedMonth)),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: _ink,
@@ -437,28 +433,21 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
-            children: [
-              'Mon',
-              'Tue',
-              'Wed',
-              'Thu',
-              'Fri',
-              'Sat',
-              'Sun',
-            ].map((day) {
-              return Expanded(
-                child: Center(
-                  child: Text(
-                    day,
-                    style: TextStyle(
-                      color: _muted,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
+            children:
+                ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) {
+                  return Expanded(
+                    child: Center(
+                      child: Text(
+                        day,
+                        style: TextStyle(
+                          color: _muted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              );
-            }).toList(),
+                  );
+                }).toList(),
           ),
         ),
         const SizedBox(height: 6),
@@ -493,14 +482,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                 child: Container(
                   decoration: BoxDecoration(
                     color:
-                        selected
-                            ? const Color(0xFFCCFBF1)
-                            : Colors.transparent,
+                        selected ? const Color(0xFFCCFBF1) : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
-                    border:
-                        selected
-                            ? Border.all(color: _teal)
-                            : null,
+                    border: selected ? Border.all(color: _teal) : null,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -508,10 +492,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                       Text(
                         day.toString(),
                         style: TextStyle(
-                          color:
-                              selected
-                                  ? _teal
-                                  : const Color(0xFF334155),
+                          color: selected ? _teal : const Color(0xFF334155),
                           fontWeight:
                               selected ? FontWeight.bold : FontWeight.w500,
                           fontSize: 12,
@@ -524,7 +505,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                           margin: const EdgeInsets.only(top: 3),
                           decoration: BoxDecoration(
                             color:
-                                dayHolidays.any((holiday) => holiday.isCancelled)
+                                dayHolidays.any(
+                                      (holiday) => holiday.isCancelled,
+                                    )
                                     ? const Color(0xFFDC2626)
                                     : _teal,
                             shape: BoxShape.circle,
@@ -570,10 +553,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                   )
                   : ListView(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    children:
-                        selectedHolidays
-                            .map(_holidayCard)
-                            .toList(),
+                    children: selectedHolidays.map(_holidayCard).toList(),
                   ),
         ),
       ],
@@ -597,9 +577,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
 
   Widget _holidayCard(GovernmentHoliday holiday) {
     final categoryColor =
-        holiday.category == 'Gazetted'
-            ? _teal
-            : const Color(0xFF7C3AED);
+        holiday.category == 'Gazetted' ? _teal : const Color(0xFF7C3AED);
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
@@ -636,8 +614,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             color: holiday.isCancelled ? _muted : _ink,
             fontWeight: FontWeight.bold,
             fontSize: 13,
-            decoration:
-                holiday.isCancelled ? TextDecoration.lineThrough : null,
+            decoration: holiday.isCancelled ? TextDecoration.lineThrough : null,
           ),
         ),
         subtitle: Padding(
@@ -655,7 +632,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                 holiday.category,
                 holiday.isCancelled ? _muted : categoryColor,
               ),
-              if (holiday.isCancelled) _tag('Cancelled', const Color(0xFFDC2626)),
+              if (holiday.isCancelled)
+                _tag('Cancelled', const Color(0xFFDC2626)),
               if (holiday.notificationReference.isNotEmpty)
                 Text(
                   'Order: ${holiday.notificationReference}',
@@ -671,18 +649,12 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             } else if (value == 'history') {
               _showHolidayHistory(holiday);
             } else {
-              _confirmStatusChange(
-                holiday,
-                cancel: value == 'cancel',
-              );
+              _confirmStatusChange(holiday, cancel: value == 'cancel');
             }
           },
           itemBuilder:
               (context) => [
-                const PopupMenuItem(
-                  value: 'edit',
-                  child: Text('Edit holiday'),
-                ),
+                const PopupMenuItem(value: 'edit', child: Text('Edit holiday')),
                 PopupMenuItem(
                   value: holiday.isCancelled ? 'restore' : 'cancel',
                   child: Text(
@@ -732,10 +704,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             const SizedBox(height: 10),
             Text(
               title,
-              style: const TextStyle(
-                color: _ink,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(color: _ink, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 5),
             Text(
@@ -752,7 +721,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   Future<void> _showHolidayEditor({GovernmentHoliday? holiday}) async {
     final titleController = TextEditingController(text: holiday?.title ?? '');
     final referenceController = TextEditingController(
-      text: holiday?.notificationReference ??
+      text:
+          holiday?.notificationReference ??
           GovernmentHolidayService.officialNotificationReference,
     );
     var date = holiday?.date ?? DateTime(_selectedYear, _selectedMonth, 1);
@@ -765,7 +735,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             builder:
                 (context, setDialogState) => AlertDialog(
                   title: Text(
-                    holiday == null ? 'Add Government Holiday' : 'Edit Government Holiday',
+                    holiday == null
+                        ? 'Add Government Holiday'
+                        : 'Edit Government Holiday',
                   ),
                   content: SingleChildScrollView(
                     child: Column(
@@ -832,7 +804,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                         TextField(
                           controller: referenceController,
                           decoration: const InputDecoration(
-                            labelText: 'Government order / notification reference',
+                            labelText:
+                                'Government order / notification reference',
                             hintText: 'Enter circular or order number',
                           ),
                         ),
@@ -874,8 +847,8 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
           category: category,
           status: holiday?.status ?? 'active',
           notificationReference: referenceController.text.trim(),
-          sourceUrl: holiday?.sourceUrl ??
-              GovernmentHolidayService.officialSourceUrl,
+          sourceUrl:
+              holiday?.sourceUrl ?? GovernmentHolidayService.officialSourceUrl,
           createdBy: holiday?.createdBy ?? widget.uid,
           updatedBy: widget.uid,
           createdAt: holiday?.createdAt ?? now,
@@ -885,8 +858,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
           holiday: value,
           uid: widget.uid,
         );
-        await ReminderNotificationService.instance
-            .scheduleGovernmentHoliday(result);
+        await ReminderNotificationService.instance.scheduleGovernmentHoliday(
+          result,
+        );
         if (mounted) {
           setState(() {
             _selectedYear = date.year;
@@ -894,7 +868,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
             _selectedDay = date;
           });
         }
-        _showMessage(holiday == null ? 'Government holiday added' : 'Holiday updated');
+        _showMessage(
+          holiday == null ? 'Government holiday added' : 'Holiday updated',
+        );
       } catch (error) {
         _showMessage('Could not save holiday: $error');
       }
@@ -912,7 +888,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
       context: context,
       builder:
           (dialogContext) => AlertDialog(
-            title: Text(cancel ? 'Cancel this holiday?' : 'Restore this holiday?'),
+            title: Text(
+              cancel ? 'Cancel this holiday?' : 'Restore this holiday?',
+            ),
             content: Text(
               cancel
                   ? 'This holiday will remain in the history but be marked as cancelled for every user.'
@@ -943,8 +921,9 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
           'government-holiday-${holiday.id}',
         );
       } else {
-        await ReminderNotificationService.instance
-            .scheduleGovernmentHoliday(holiday.copyWith(status: 'active'));
+        await ReminderNotificationService.instance.scheduleGovernmentHoliday(
+          holiday.copyWith(status: 'active'),
+        );
       }
       _showMessage(cancel ? 'Holiday marked as cancelled' : 'Holiday restored');
     } catch (error) {
@@ -990,9 +969,10 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                           separatorBuilder: (_, _) => const Divider(),
                           itemBuilder: (context, index) {
                             final entry = entries[index];
-                            final changedAt = DateTime.fromMillisecondsSinceEpoch(
-                              (entry['changedAt'] as num?)?.toInt() ?? 0,
-                            );
+                            final changedAt =
+                                DateTime.fromMillisecondsSinceEpoch(
+                                  (entry['changedAt'] as num?)?.toInt() ?? 0,
+                                );
                             final newValue =
                                 entry['newValue'] is Map
                                     ? Map<String, dynamic>.from(
@@ -1081,9 +1061,10 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                           separatorBuilder: (_, _) => const Divider(),
                           itemBuilder: (context, index) {
                             final entry = entries[index];
-                            final changedAt = DateTime.fromMillisecondsSinceEpoch(
-                              (entry['changedAt'] as num?)?.toInt() ?? 0,
-                            );
+                            final changedAt =
+                                DateTime.fromMillisecondsSinceEpoch(
+                                  (entry['changedAt'] as num?)?.toInt() ?? 0,
+                                );
                             final newValue =
                                 entry['newValue'] is Map
                                     ? Map<String, dynamic>.from(

@@ -59,7 +59,8 @@ class GovernmentHoliday {
   Map<String, dynamic> toMap() => {
     'id': id,
     'title': title,
-    'date': '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+    'date':
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
     'category': category,
     'status': status,
     'notificationReference': notificationReference,
@@ -70,10 +71,7 @@ class GovernmentHoliday {
     'updatedAt': updatedAt,
   };
 
-  factory GovernmentHoliday.fromMap(
-    String id,
-    Map<dynamic, dynamic> map,
-  ) {
+  factory GovernmentHoliday.fromMap(String id, Map<dynamic, dynamic> map) {
     final rawDate = map['date'];
     final date =
         rawDate is String
@@ -88,8 +86,7 @@ class GovernmentHoliday {
       date: DateTime(date.year, date.month, date.day),
       category: map['category']?.toString() ?? 'Gazetted',
       status: map['status']?.toString() ?? 'active',
-      notificationReference:
-          map['notificationReference']?.toString() ?? '',
+      notificationReference: map['notificationReference']?.toString() ?? '',
       sourceUrl: map['sourceUrl']?.toString() ?? '',
       createdBy: map['createdBy']?.toString() ?? '',
       updatedBy: map['updatedBy']?.toString() ?? '',
