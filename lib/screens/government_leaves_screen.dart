@@ -585,12 +585,12 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
         contentPadding: const EdgeInsets.fromLTRB(12, 6, 4, 6),
         leading: Container(
           width: 48,
-          padding: const EdgeInsets.symmetric(vertical: 7),
           decoration: BoxDecoration(
             color: const Color(0xFFF1F5F9),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
@@ -691,7 +691,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
 
   Widget _messageState(String title, String subtitle) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
