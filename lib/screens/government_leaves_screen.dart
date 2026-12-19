@@ -35,11 +35,11 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
     _service = GovernmentHolidayService();
     _seedFuture = _service.ensureSeeded();
     _selectedDay = DateTime(_selectedYear, _selectedMonth, 1);
-    _holidaySubscription = _service.holidaysStream.listen((holidays) {
+    _holidaySubscription = _service.holidaysStream.listen((holidays) async {
       for (final holiday in holidays) {
         if (_knownUpdateTimes[holiday.id] == holiday.updatedAt) continue;
         _knownUpdateTimes[holiday.id] = holiday.updatedAt;
-        ReminderNotificationService.instance
+        await ReminderNotificationService.instance
             .scheduleGovernmentHoliday(holiday);
       }
     });
@@ -1013,20 +1013,91 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   }
 
   Future<void> _showAllHistory() async {
-    await showDialog<void>(
+    await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
       builder:
-          (context) => AlertDialog(
-            title: const Text('Holiday update history'),
-            content: const Text(
-              'Open a holiday and choose “View change history” to see its date, category, notification reference and the account that made each change.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Close'),
+          (context) => SafeArea(
+            child: SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.7,
+              child: Column(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(20, 4, 20, 14),
+                    child: Text(
+                      'All holiday updates',
+                      style: TextStyle(
+                        color: _ink,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: StreamBuilder<List<Map<String, dynamic>>>(
+                      stream: _service.allHistoryStream,
+                      builder: (context, snapshot) {
+                        final entries = snapshot.data ?? [];
+                        if (entries.isEmpty) {
+                          return const Center(
+                            child: Text('No holiday changes recorded yet.'),
+                          );
+                        }
+                        return ListView.separated(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: entries.length,
+                          separatorBuilder: (_, _) => const Divider(),
+                          itemBuilder: (context, index) {
+                            final entry = entries[index];
+                            final changedAt = DateTime.fromMillisecondsSinceEpoch(
+                              (entry['changedAt'] as num?)?.toInt() ?? 0,
+                            );
+                            final newValue =
+                                entry['newValue'] is Map
+                                    ? Map<String, dynamic>.from(
+                                      entry['newValue'] as Map,
+                                    )
+                                    : <String, dynamic>{};
+                            return ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                '${newValue['title'] ?? 'Government holiday'} • '
+                                '${(entry['action'] ?? 'updated').toString()}',
+                                style: const TextStyle(
+                                  color: _ink,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              subtitle: Text(
+                                '${newValue['date'] ?? ''} • '
+                                '${newValue['category'] ?? ''}\n'
+                                'Order: ${newValue['notificationReference'] ?? 'Not provided'}\n'
+                                'By: ${entry['changedBy'] ?? 'Unknown'}',
+                                style: const TextStyle(
+                                  color: _muted,
+                                  fontSize: 11,
+                                  height: 1.5,
+                                ),
+                              ),
+                              trailing: Text(
+                                DateFormat('dd MMM\nhh:mm a').format(changedAt),
+                                textAlign: TextAlign.end,
+                                style: const TextStyle(
+                                  color: _muted,
+                                  fontSize: 10,
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
     );
   }
