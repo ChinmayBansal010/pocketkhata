@@ -120,6 +120,14 @@ class GovernmentHolidayService {
 
   String _notificationReferenceForYear(int year) {
     switch (year) {
+      case 2008:
+        return 'Central Government (Delhi/New Delhi) • DoPT OM No. 12/1/2007-JCA';
+      case 2009:
+        return 'Central Government (Delhi/New Delhi) • DoPT OM F.No.12/11/2008-JCA';
+      case 2011:
+        return 'Delhi Government GAD notification • F.29/1/2010/GAD/CN/4315-4359';
+      case 2016:
+        return 'Central Government (Delhi/New Delhi) • DoPT OM F.No.12/7/2015-JCA-2';
       case 2012:
         return 'Delhi Government GAD notification • F.29/1/2011/GAD/CN/III/1077-1128';
       case 2013:
@@ -157,6 +165,14 @@ class GovernmentHolidayService {
 
   String _sourceUrlForYear(int year) {
     switch (year) {
+      case 2008:
+        return 'https://www.referencer.in/Files/Holidays2008.pdf';
+      case 2009:
+        return 'https://www.referencer.in/Files/Holidays2009.pdf';
+      case 2011:
+        return 'https://it.delhigovt.nic.in/writereaddata/Cir201152278.01.2010.pdf';
+      case 2016:
+        return 'https://www.staffnews.in/2015/06/list-of-holidays-2016-for-central-govt-office-delhi.html';
       case 2012:
         return 'https://it.delhigovt.nic.in/writereaddata/Cir20121311.pdf';
       case 2013:
@@ -273,6 +289,76 @@ class GovernmentHolidayService {
   }
 
   static const List<List<String>> _seedEntries = [
+    ['2008_gazetted_01', 'Muharram', '2008-01-19', 'Gazetted'],
+    ['2008_gazetted_02', 'Republic Day', '2008-01-26', 'Gazetted'],
+    ['2008_gazetted_03', 'Maha Shivaratri', '2008-03-06', 'Gazetted'],
+    ['2008_gazetted_04', 'Milad-Un-Nabi or Id-E-Milad', '2008-03-21', 'Gazetted'],
+    ['2008_gazetted_05', 'Good Friday', '2008-03-21', 'Gazetted'],
+    ['2008_gazetted_06', 'Holi', '2008-03-22', 'Gazetted'],
+    ['2008_gazetted_07', 'Ram Navami (Vaishnava)', '2008-04-14', 'Gazetted'],
+    ['2008_gazetted_08', 'Mahavir Jayanti', '2008-04-18', 'Gazetted'],
+    ['2008_gazetted_09', 'Buddha Purnima', '2008-05-20', 'Gazetted'],
+    ['2008_gazetted_10', 'Independence Day', '2008-08-15', 'Gazetted'],
+    ['2008_gazetted_11', 'Mahatma Gandhi’s Birthday', '2008-10-02', 'Gazetted'],
+    ['2008_gazetted_12', 'Id-ul-Fitr', '2008-10-02', 'Gazetted'],
+    ['2008_gazetted_13', 'Dussehra (Vijaya Dashami)', '2008-10-09', 'Gazetted'],
+    ['2008_gazetted_14', 'Diwali (Deepavali)', '2008-10-28', 'Gazetted'],
+    ['2008_gazetted_15', 'Guru Nanak’s Birthday', '2008-11-13', 'Gazetted'],
+    ['2008_gazetted_16', 'Id-ul-Zuha (Bakrid)', '2008-12-09', 'Gazetted'],
+    ['2008_gazetted_17', 'Christmas Day', '2008-12-25', 'Gazetted'],
+    ['2009_gazetted_01', 'Muharram', '2009-01-08', 'Gazetted'],
+    ['2009_gazetted_02', 'Republic Day', '2009-01-26', 'Gazetted'],
+    ['2009_gazetted_03', 'Milad-Un-Nabi or Id-E-Milad', '2009-03-10', 'Gazetted'],
+    ['2009_gazetted_04', 'Holi (Dola Yatra)', '2009-03-11', 'Gazetted'],
+    ['2009_gazetted_05', 'Ram Navami', '2009-04-03', 'Gazetted'],
+    ['2009_gazetted_06', 'Mahavir Jayanti', '2009-04-07', 'Gazetted'],
+    ['2009_gazetted_07', 'Good Friday', '2009-04-10', 'Gazetted'],
+    ['2009_gazetted_08', 'Buddha Purnima', '2009-05-09', 'Gazetted'],
+    ['2009_gazetted_09', 'Janmashtami (Vaishnava)', '2009-08-14', 'Gazetted'],
+    ['2009_gazetted_10', 'Independence Day', '2009-08-15', 'Gazetted'],
+    ['2009_gazetted_11', 'Id-ul-Fitr', '2009-09-21', 'Gazetted'],
+    ['2009_gazetted_12', 'Dussehra (Vijaya Dashami)', '2009-09-28', 'Gazetted'],
+    ['2009_gazetted_13', 'Mahatma Gandhi’s Birthday', '2009-10-02', 'Gazetted'],
+    ['2009_gazetted_14', 'Diwali (Deepavali)', '2009-10-17', 'Gazetted'],
+    ['2009_gazetted_15', 'Guru Nanak’s Birthday', '2009-11-02', 'Gazetted'],
+    ['2009_gazetted_16', 'Id-ul-Zuha (Bakrid)', '2009-11-28', 'Gazetted'],
+    ['2009_gazetted_17', 'Christmas Day', '2009-12-25', 'Gazetted'],
+    ['2009_gazetted_18', 'Muharram', '2009-12-28', 'Gazetted'],
+    ['2011_gazetted_01', 'Republic Day', '2011-01-26', 'Gazetted'],
+    ['2011_gazetted_02', 'Milad-Un-Nabi or Id-E-Milad', '2011-02-16', 'Gazetted'],
+    ['2011_gazetted_03', 'Maha Shivaratri', '2011-03-02', 'Gazetted'],
+    ['2011_gazetted_04', 'Ram Navami', '2011-04-12', 'Gazetted'],
+    ['2011_gazetted_05', 'Mahavir Jayanti', '2011-04-16', 'Gazetted'],
+    ['2011_gazetted_06', 'Good Friday', '2011-04-22', 'Gazetted'],
+    ['2011_gazetted_07', 'Buddha Purnima', '2011-05-17', 'Gazetted'],
+    ['2011_gazetted_08', 'Independence Day', '2011-08-15', 'Gazetted'],
+    ['2011_gazetted_09', 'Janmashtami (Vaishnava)', '2011-08-22', 'Gazetted'],
+    ['2011_gazetted_10', 'Id-ul-Fitr', '2011-08-31', 'Gazetted'],
+    ['2011_gazetted_11', 'Mahatma Gandhi’s Birthday', '2011-10-02', 'Gazetted'],
+    ['2011_gazetted_12', 'Dussehra (Vijaya Dashami)', '2011-10-06', 'Gazetted'],
+    ['2011_gazetted_13', 'Maharishi Valmiki’s Birthday', '2011-10-11', 'Gazetted'],
+    ['2011_gazetted_14', 'Diwali (Deepavali)', '2011-10-26', 'Gazetted'],
+    ['2011_gazetted_15', 'Id-ul-Zuha (Bakrid)', '2011-11-07', 'Gazetted'],
+    ['2011_gazetted_16', 'Guru Nanak’s Birthday', '2011-11-10', 'Gazetted'],
+    ['2011_gazetted_17', 'Muharram', '2011-12-06', 'Gazetted'],
+    ['2011_gazetted_18', 'Christmas Day', '2011-12-25', 'Gazetted'],
+    ['2016_gazetted_01', 'Republic Day', '2016-01-26', 'Gazetted'],
+    ['2016_gazetted_02', 'Holi', '2016-03-24', 'Gazetted'],
+    ['2016_gazetted_03', 'Good Friday', '2016-03-25', 'Gazetted'],
+    ['2016_gazetted_04', 'Ram Navami', '2016-04-15', 'Gazetted'],
+    ['2016_gazetted_05', 'Mahavir Jayanti', '2016-04-20', 'Gazetted'],
+    ['2016_gazetted_06', 'Buddha Purnima', '2016-05-21', 'Gazetted'],
+    ['2016_gazetted_07', 'Id-ul-Fitr', '2016-07-06', 'Gazetted'],
+    ['2016_gazetted_08', 'Independence Day', '2016-08-15', 'Gazetted'],
+    ['2016_gazetted_09', 'Janmashtami', '2016-08-25', 'Gazetted'],
+    ['2016_gazetted_10', 'Id-ul-Zuha (Bakrid)', '2016-09-12', 'Gazetted'],
+    ['2016_gazetted_11', 'Mahatma Gandhi’s Birthday', '2016-10-02', 'Gazetted'],
+    ['2016_gazetted_12', 'Dussehra', '2016-10-11', 'Gazetted'],
+    ['2016_gazetted_13', 'Muharram', '2016-10-12', 'Gazetted'],
+    ['2016_gazetted_14', 'Diwali (Deepavali)', '2016-10-30', 'Gazetted'],
+    ['2016_gazetted_15', 'Guru Nanak’s Birthday', '2016-11-14', 'Gazetted'],
+    ['2016_gazetted_16', 'Milad-Un-Nabi or Id-E-Milad', '2016-12-13', 'Gazetted'],
+    ['2016_gazetted_17', 'Christmas Day', '2016-12-25', 'Gazetted'],
     ['2012_gazetted_01', 'Republic Day', '2012-01-26', 'Gazetted'],
     ['2012_gazetted_02', 'Milad-Un-Nabi or Id-E-Milad', '2012-02-05', 'Gazetted'],
     ['2012_gazetted_03', 'Maha Shivaratri', '2012-02-20', 'Gazetted'],
