@@ -121,17 +121,17 @@ class GovernmentHolidayService {
   String _notificationReferenceForYear(int year) {
     switch (year) {
       case 2010:
-        return 'F. No. F.29/1/2009/GAD/CN/Pt-I/3124-31';
+        return 'Delhi Government notification • F. No. F.29/1/2009/GAD/CN/Pt-I/3124-31';
       case 2014:
-        return 'F.53/12/2013/GAD/CN/dsgadii/3942-3991';
+        return 'Delhi Government notification • F.53/12/2013/GAD/CN/dsgadii/3942-3991';
       case 2015:
-        return 'F.53/1/2014/GAD/CN/dsgad/IF/2350-2345';
+        return 'Delhi Government notification • F.53/1/2014/GAD/CN/dsgad/IF/2350-2345';
       case 2017:
-        return 'F.53/22/2016/GAD/CN';
+        return 'Delhi Government notification • F.53/22/2016/GAD/CN';
       case 2018:
-        return 'F.53/99/2017/GAD/CN/3456-3504';
+        return 'Delhi Gazette notification • F.53/99/2017/GAD/CN/3456-3504';
       case 2019:
-        return 'F.53/211/GAD/CN/2018/4397-4445';
+        return 'Delhi Government notification • F.53/211/GAD/CN/2018/4397-4445';
       case 2020:
         return 'F. No. 53/296/GAD/CN/2019/4662-4710';
       case 2021:
