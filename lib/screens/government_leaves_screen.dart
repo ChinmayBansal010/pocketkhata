@@ -272,7 +272,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   }
 
   Widget _buildYearSelector() {
-    final years = List<int>.generate(21, (index) => 2020 + index);
+    final years = List<int>.generate(28, (index) => 2000 + index);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
       child: Row(
@@ -816,7 +816,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
                               final picked = await showDatePicker(
                                 context: context,
                                 initialDate: date,
-                                firstDate: DateTime(2020),
+                                firstDate: DateTime(2000),
                                 lastDate: DateTime(2040),
                               );
                               if (picked != null) {
