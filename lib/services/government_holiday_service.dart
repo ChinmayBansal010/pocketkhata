@@ -76,21 +76,20 @@ class GovernmentHolidayService {
       });
 
   Future<void> ensureSeeded() async {
-    final snapshot = await _holidaysRef.get();
-    if (snapshot.exists) return;
-
     final now = DateTime.now().millisecondsSinceEpoch;
     final seed = <String, dynamic>{};
+
     for (final item in _seedEntries) {
       final id = item[0];
+      final year = int.parse(id.substring(0, 4));
       seed[id] = {
         'id': id,
         'title': item[1],
         'date': item[2],
         'category': item[3],
         'status': 'active',
-        'notificationReference': officialNotificationReference,
-        'sourceUrl': officialSourceUrl,
+        'notificationReference': _notificationReferenceForYear(year),
+        'sourceUrl': _sourceUrlForYear(year),
         'createdBy': 'official-seed',
         'updatedBy': 'official-seed',
         'createdAt': now,
@@ -99,11 +98,54 @@ class GovernmentHolidayService {
     }
 
     await _holidaysRef.runTransaction((currentData) {
-      if (currentData == null) {
-        return Transaction.success(seed);
+      final existing = <String, dynamic>{};
+      if (currentData is Map) {
+        for (final entry in currentData.entries) {
+          existing[entry.key.toString()] = entry.value;
+        }
       }
-      return Transaction.abort();
+
+      var changed = false;
+      for (final entry in seed.entries) {
+        if (!existing.containsKey(entry.key)) {
+          existing[entry.key] = entry.value;
+          changed = true;
+        }
+      }
+
+      if (!changed) return Transaction.abort();
+      return Transaction.success(existing);
     });
+  }
+
+  String _notificationReferenceForYear(int year) {
+    switch (year) {
+      case 2023:
+        return 'F. No. 53/538/GAD/CN/2022/2128-2173';
+      case 2024:
+        return 'F. No. 53/627/GAD/CN/2023/2023-2258';
+      case 2025:
+        return 'F. No. 53/689/GAD/CN/2024-25/2018-2064';
+      case 2026:
+        return 'F. No. 53/812/GAD/CN/2025/4540-4576';
+      default:
+        return officialNotificationReference;
+    }
+  }
+
+  String _sourceUrlForYear(int year) {
+    switch (year) {
+      case 2023:
+        return 'https://egazette.gov.in/WriteReadData/2022/240398.pdf';
+      case 2024:
+        return 'https://egazette.gov.in/WriteReadData/2023/249564.pdf';
+      case 2025:
+        return 'https://egazette.gov.in/WriteReadData/2024/258677.pdf';
+      case 2026:
+        return 'https://egazette.gov.in/WriteReadData/2025/268239.pdf';
+      default:
+        return officialSourceUrl;
+    }
   }
 
   Future<GovernmentHoliday> saveHoliday({
@@ -187,6 +229,78 @@ class GovernmentHolidayService {
   }
 
   static const List<List<String>> _seedEntries = [
+    ['2023_gazetted_01', 'Republic Day', '2023-01-26', 'Gazetted'],
+    ['2023_gazetted_02', 'Holi', '2023-03-08', 'Gazetted'],
+    ['2023_gazetted_03', 'Ram Navami', '2023-03-30', 'Gazetted'],
+    ['2023_gazetted_04', 'Mahavir Jayanti', '2023-04-04', 'Gazetted'],
+    ['2023_gazetted_05', 'Good Friday', '2023-04-07', 'Gazetted'],
+    ['2023_gazetted_06', 'Id-ul-Fitr', '2023-04-22', 'Gazetted'],
+    ['2023_gazetted_07', 'Buddha Purnima', '2023-05-05', 'Gazetted'],
+    ['2023_gazetted_08', 'Id-ul-Zuha (Bakrid)', '2023-06-29', 'Gazetted'],
+    ['2023_gazetted_09', 'Muharram', '2023-07-29', 'Gazetted'],
+    ['2023_gazetted_10', 'Independence Day', '2023-08-15', 'Gazetted'],
+    ['2023_gazetted_11', 'Janmashtami', '2023-09-07', 'Gazetted'],
+    ['2023_gazetted_12', 'Milad-un-Nabi or Id-e-Milad', '2023-09-28', 'Gazetted'],
+    ['2023_gazetted_13', 'Mahatma Gandhi’s Birthday', '2023-10-02', 'Gazetted'],
+    ['2023_gazetted_14', 'Dussehra', '2023-10-24', 'Gazetted'],
+    ['2023_gazetted_15', 'Maharishi Valmiki’s Birthday', '2023-10-28', 'Gazetted'],
+    ['2023_gazetted_16', 'Diwali (Deepavali)', '2023-11-12', 'Gazetted'],
+    ['2023_gazetted_17', 'Guru Nanak’s Birthday', '2023-11-27', 'Gazetted'],
+    ['2023_gazetted_18', 'Christmas Day', '2023-12-25', 'Gazetted'],
+    ['2024_gazetted_01', 'Republic Day', '2024-01-26', 'Gazetted'],
+    ['2024_gazetted_02', 'Holi', '2024-03-25', 'Gazetted'],
+    ['2024_gazetted_03', 'Good Friday', '2024-03-29', 'Gazetted'],
+    ['2024_gazetted_04', 'Id-ul-Fitr', '2024-04-11', 'Gazetted'],
+    ['2024_gazetted_05', 'Ram Navami', '2024-04-17', 'Gazetted'],
+    ['2024_gazetted_06', 'Mahavir Jayanti', '2024-04-21', 'Gazetted'],
+    ['2024_gazetted_07', 'Buddha Purnima', '2024-05-23', 'Gazetted'],
+    ['2024_gazetted_08', 'Id-ul-Zuha (Bakrid)', '2024-06-17', 'Gazetted'],
+    ['2024_gazetted_09', 'Muharram', '2024-07-17', 'Gazetted'],
+    ['2024_gazetted_10', 'Independence Day', '2024-08-15', 'Gazetted'],
+    ['2024_gazetted_11', 'Janmashtami', '2024-08-26', 'Gazetted'],
+    ['2024_gazetted_12', 'Milad-un-Nabi or Id-e-Milad', '2024-09-16', 'Gazetted'],
+    ['2024_gazetted_13', 'Mahatma Gandhi’s Birthday', '2024-10-02', 'Gazetted'],
+    ['2024_gazetted_14', 'Dussehra', '2024-10-12', 'Gazetted'],
+    ['2024_gazetted_15', 'Maharishi Valmiki’s Birthday', '2024-10-17', 'Gazetted'],
+    ['2024_gazetted_16', 'Diwali (Deepavali)', '2024-10-31', 'Gazetted'],
+    ['2024_gazetted_17', 'Guru Nanak’s Birthday', '2024-11-15', 'Gazetted'],
+    ['2024_gazetted_18', 'Christmas Day', '2024-12-25', 'Gazetted'],
+    ['2025_gazetted_01', 'Republic Day', '2025-01-26', 'Gazetted'],
+    ['2025_gazetted_02', 'Maha Shivaratri', '2025-02-26', 'Gazetted'],
+    ['2025_gazetted_03', 'Holi', '2025-03-14', 'Gazetted'],
+    ['2025_gazetted_04', 'Id-ul-Fitr', '2025-03-31', 'Gazetted'],
+    ['2025_gazetted_05', 'Mahavir Jayanti', '2025-04-10', 'Gazetted'],
+    ['2025_gazetted_06', 'Good Friday', '2025-04-18', 'Gazetted'],
+    ['2025_gazetted_07', 'Buddha Purnima', '2025-05-12', 'Gazetted'],
+    ['2025_gazetted_08', 'Id-ul-Zuha (Bakrid)', '2025-06-07', 'Gazetted'],
+    ['2025_gazetted_09', 'Muharram', '2025-07-06', 'Gazetted'],
+    ['2025_gazetted_10', 'Independence Day', '2025-08-15', 'Gazetted'],
+    ['2025_gazetted_11', 'Janmashtami', '2025-08-16', 'Gazetted'],
+    ['2025_gazetted_12', 'Milad-un-Nabi or Id-e-Milad', '2025-09-05', 'Gazetted'],
+    ['2025_gazetted_13', 'Mahatma Gandhi’s Birthday', '2025-10-02', 'Gazetted'],
+    ['2025_gazetted_14', 'Dussehra', '2025-10-02', 'Gazetted'],
+    ['2025_gazetted_15', 'Maharishi Valmiki’s Birthday', '2025-10-07', 'Gazetted'],
+    ['2025_gazetted_16', 'Diwali (Deepavali)', '2025-10-20', 'Gazetted'],
+    ['2025_gazetted_17', 'Guru Nanak’s Birthday', '2025-11-05', 'Gazetted'],
+    ['2025_gazetted_18', 'Christmas Day', '2025-12-25', 'Gazetted'],
+    ['2026_gazetted_01', 'Republic Day', '2026-01-26', 'Gazetted'],
+    ['2026_gazetted_02', 'Holi', '2026-03-04', 'Gazetted'],
+    ['2026_gazetted_03', 'Id-ul-Fitr', '2026-03-21', 'Gazetted'],
+    ['2026_gazetted_04', 'Ram Navami', '2026-03-26', 'Gazetted'],
+    ['2026_gazetted_05', 'Mahavir Jayanti', '2026-03-31', 'Gazetted'],
+    ['2026_gazetted_06', 'Good Friday', '2026-04-03', 'Gazetted'],
+    ['2026_gazetted_07', 'Buddha Purnima', '2026-05-01', 'Gazetted'],
+    ['2026_gazetted_08', 'Id-ul-Zuha (Bakrid)', '2026-05-27', 'Gazetted'],
+    ['2026_gazetted_09', 'Muharram', '2026-06-26', 'Gazetted'],
+    ['2026_gazetted_10', 'Independence Day', '2026-08-15', 'Gazetted'],
+    ['2026_gazetted_11', 'Milad-un-Nabi or Id-e-Milad', '2026-08-26', 'Gazetted'],
+    ['2026_gazetted_12', 'Janmashtami (Vaishnav)', '2026-09-04', 'Gazetted'],
+    ['2026_gazetted_13', 'Mahatma Gandhi’s Birthday', '2026-10-02', 'Gazetted'],
+    ['2026_gazetted_14', 'Dussehra', '2026-10-20', 'Gazetted'],
+    ['2026_gazetted_15', 'Maharishi Valmiki’s Birthday', '2026-10-26', 'Gazetted'],
+    ['2026_gazetted_16', 'Diwali (Deepavali)', '2026-11-08', 'Gazetted'],
+    ['2026_gazetted_17', 'Guru Nanak’s Birthday', '2026-11-24', 'Gazetted'],
+    ['2026_gazetted_18', 'Christmas Day', '2026-12-25', 'Gazetted'],
     ['2027_gazetted_01', 'Republic Day', '2027-01-26', 'Gazetted'],
     ['2027_gazetted_02', 'Id-ul-Fitr', '2027-03-10', 'Gazetted'],
     ['2027_gazetted_03', 'Holi', '2027-03-23', 'Gazetted'],
