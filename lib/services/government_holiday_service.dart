@@ -120,6 +120,10 @@ class GovernmentHolidayService {
 
   String _notificationReferenceForYear(int year) {
     switch (year) {
+      case 2012:
+        return 'Delhi Government GAD notification • F.29/1/2011/GAD/CN/III/1077-1128';
+      case 2013:
+        return 'Delhi Government GAD notification • F.29/2/2012/GAD/CN/III/3325-3372';
       case 2010:
         return 'Delhi Government notification • F. No. F.29/1/2009/GAD/CN/Pt-I/3124-31';
       case 2014:
@@ -153,6 +157,10 @@ class GovernmentHolidayService {
 
   String _sourceUrlForYear(int year) {
     switch (year) {
+      case 2012:
+        return 'https://it.delhigovt.nic.in/writereaddata/Cir20121311.pdf';
+      case 2013:
+        return 'https://it.delhigovt.nic.in/writereaddata/Cir201352803.pdf';
       case 2010:
         return 'https://it.delhigovt.nic.in/writereaddata/egaz2011811.pdf';
       case 2014:
@@ -265,6 +273,42 @@ class GovernmentHolidayService {
   }
 
   static const List<List<String>> _seedEntries = [
+    ['2012_gazetted_01', 'Republic Day', '2012-01-26', 'Gazetted'],
+    ['2012_gazetted_02', 'Milad-Un-Nabi or Id-E-Milad', '2012-02-05', 'Gazetted'],
+    ['2012_gazetted_03', 'Maha Shivaratri', '2012-02-20', 'Gazetted'],
+    ['2012_gazetted_04', 'Holi', '2012-03-08', 'Gazetted'],
+    ['2012_gazetted_05', 'Mahavir Jayanti', '2012-04-05', 'Gazetted'],
+    ['2012_gazetted_06', 'Good Friday', '2012-04-06', 'Gazetted'],
+    ['2012_gazetted_07', 'Buddha Purnima', '2012-05-06', 'Gazetted'],
+    ['2012_gazetted_08', 'Janmashtami (Vaishnava)', '2012-08-10', 'Gazetted'],
+    ['2012_gazetted_09', 'Independence Day', '2012-08-15', 'Gazetted'],
+    ['2012_gazetted_10', 'Id-ul-Fitr', '2012-08-20', 'Gazetted'],
+    ['2012_gazetted_11', 'Mahatma Gandhi’s Birthday', '2012-10-02', 'Gazetted'],
+    ['2012_gazetted_12', 'Dussehra (Vijaya Dashami)', '2012-10-24', 'Gazetted'],
+    ['2012_gazetted_13', 'Id-ul-Zuha (Bakrid)', '2012-10-27', 'Gazetted'],
+    ['2012_gazetted_14', 'Maharishi Valmiki’s Birthday', '2012-10-29', 'Gazetted'],
+    ['2012_gazetted_15', 'Diwali (Deepavali)', '2012-11-13', 'Gazetted'],
+    ['2012_gazetted_16', 'Muharram', '2012-11-25', 'Gazetted'],
+    ['2012_gazetted_17', 'Guru Nanak’s Birthday', '2012-11-28', 'Gazetted'],
+    ['2012_gazetted_18', 'Christmas Day', '2012-12-25', 'Gazetted'],
+    ['2013_gazetted_01', 'Milad-Un-Nabi or Id-E-Milad', '2013-01-25', 'Gazetted'],
+    ['2013_gazetted_02', 'Republic Day', '2013-01-26', 'Gazetted'],
+    ['2013_gazetted_03', 'Holi', '2013-03-27', 'Gazetted'],
+    ['2013_gazetted_04', 'Good Friday', '2013-03-29', 'Gazetted'],
+    ['2013_gazetted_05', 'Ram Navami', '2013-04-19', 'Gazetted'],
+    ['2013_gazetted_06', 'Mahavir Jayanti', '2013-04-24', 'Gazetted'],
+    ['2013_gazetted_07', 'Buddha Purnima', '2013-05-25', 'Gazetted'],
+    ['2013_gazetted_08', 'Id-ul-Fitr', '2013-08-09', 'Gazetted'],
+    ['2013_gazetted_09', 'Independence Day', '2013-08-15', 'Gazetted'],
+    ['2013_gazetted_10', 'Janmashtami (Vaishnava)', '2013-08-28', 'Gazetted'],
+    ['2013_gazetted_11', 'Mahatma Gandhi’s Birthday', '2013-10-02', 'Gazetted'],
+    ['2013_gazetted_12', 'Dussehra (Vijaya Dashami)', '2013-10-13', 'Gazetted'],
+    ['2013_gazetted_13', 'Id-ul-Zuha (Bakrid)', '2013-10-16', 'Gazetted'],
+    ['2013_gazetted_14', 'Maharishi Valmiki’s Birthday', '2013-10-18', 'Gazetted'],
+    ['2013_gazetted_15', 'Diwali (Deepavali)', '2013-11-03', 'Gazetted'],
+    ['2013_gazetted_16', 'Muharram', '2013-11-14', 'Gazetted'],
+    ['2013_gazetted_17', 'Guru Nanak’s Birthday', '2013-11-17', 'Gazetted'],
+    ['2013_gazetted_18', 'Christmas Day', '2013-12-25', 'Gazetted'],
     ['2010_gazetted_01', 'Republic Day', '2010-01-26', 'Gazetted'],
     ['2010_gazetted_02', 'Milad-un-Nabi', '2010-02-27', 'Gazetted'],
     ['2010_gazetted_03', 'Holi', '2010-03-01', 'Gazetted'],
