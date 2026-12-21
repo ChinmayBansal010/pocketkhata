@@ -27,7 +27,7 @@ class _GovernmentLeavesScreenState extends State<GovernmentLeavesScreen> {
   final Map<String, int> _knownUpdateTimes = {};
   final Set<String> _knownHistoryIds = {};
   bool _historyInitialized = false;
-  int _selectedYear = DateTime.now().year < 2027 ? 2027 : DateTime.now().year;
+  int _selectedYear = DateTime.now().year;
   int _selectedMonth = DateTime.now().month;
   DateTime _selectedDay = DateTime.now();
   String _categoryFilter = 'All';
