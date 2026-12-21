@@ -164,6 +164,8 @@ class GovernmentHolidayService {
         return 'F. No. 53/689/GAD/CN/2024-25/2018-2064';
       case 2026:
         return 'F. No. 53/812/GAD/CN/2025/4540-4576';
+      case 2027:
+        return 'F. No. 53/866/GAD/CN/2026/7021-7064';
       default:
         return officialNotificationReference;
     }
@@ -214,6 +216,8 @@ class GovernmentHolidayService {
         return 'https://egazette.gov.in/WriteReadData/2024/258677.pdf';
       case 2026:
         return 'https://egazette.gov.in/WriteReadData/2025/268239.pdf';
+      case 2027:
+        return 'https://gad.delhi.gov.in/sites/default/files/gad/circulars-orders/holidays_2027_gnctd_1.pdf';
       default:
         return officialSourceUrl;
     }
