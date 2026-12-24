@@ -7,6 +7,7 @@ import '../services/excel_export_service.dart';
 import 'contact_details_screen.dart';
 import 'group_details_screen.dart';
 import 'notes_reminders_screen.dart';
+import 'gps_camera_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String uid;
@@ -38,6 +39,13 @@ class HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _openGpsCamera() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const GpsCameraScreen()),
+    );
   }
 
   void _openNotesReminders() {
@@ -728,6 +736,11 @@ class HomeScreenState extends State<HomeScreen> {
             ),
             tooltip: 'Export Master Excel Report',
             onPressed: _exportMasterExcel,
+          ),
+          IconButton(
+            icon: const Icon(Icons.gps_fixed_rounded, color: Color(0xFF0F766E)),
+            tooltip: 'GPS Camera',
+            onPressed: _openGpsCamera,
           ),
           IconButton(
             icon: const Icon(
