@@ -40,3 +40,5 @@ scripts/
 .vscode/
 .ds_store
 .DS_Store
+# Widget Preview related
+.widget_preview/
