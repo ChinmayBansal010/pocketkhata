@@ -146,7 +146,7 @@ class ReminderNotificationService {
               ? _labelFor(reminder, days[alertIndex])
               : reminder.description,
           scheduled,
-          const NotificationDetails(
+          NotificationDetails(
             android: AndroidNotificationDetails(
               'personal_reminders_alarm_v2',
               'Personal reminders',
