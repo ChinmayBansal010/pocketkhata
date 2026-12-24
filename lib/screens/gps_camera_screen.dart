@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:universal_io/io.dart';
 import 'dart:math' as math;
@@ -19,7 +18,7 @@ class GpsCameraScreen extends StatefulWidget {
 }
 
 class _GpsCameraScreenState extends State<GpsCameraScreen> {
-  static const MethodChannel _galleryChannel = MethodChannel('com.chinmay.ashasalary/gallery');
+  static const MethodChannel _galleryChannel = MethodChannel('com.chinmay.khataapp/gallery');
   CameraController? _camera;
   List<CameraDescription> _cameras = [];
   Position? _position;
@@ -154,7 +153,7 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
             height: 1.35,
           ),
         ),
-        textDirection: TextDirection.ltr,
+        textDirection: ui.TextDirection.ltr,
         maxLines: row == _address ? 3 : 2,
         ellipsis: '…',
       )..layout(maxWidth: textWidth);
