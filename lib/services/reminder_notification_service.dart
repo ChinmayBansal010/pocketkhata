@@ -83,6 +83,20 @@ class ReminderNotificationService {
     return candidate;
   }
 
+  Future<AndroidScheduleMode> _androidScheduleMode(
+    AndroidFlutterLocalNotificationsPlugin? android,
+  ) async {
+    if (defaultTargetPlatform != TargetPlatform.android || android == null) {
+      return AndroidScheduleMode.inexactAllowWhileIdle;
+    }
+    final canSchedule = await android.canScheduleExactNotifications() ?? false;
+    if (canSchedule) return AndroidScheduleMode.exactAllowWhileIdle;
+    final granted = await android.requestExactAlarmsPermission() ?? false;
+    return granted
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+  }
+
   Future<void> schedule(PersonalReminder reminder) async {
     if (!_notificationsSupported) return;
     await initialize();
@@ -121,16 +135,21 @@ class ReminderNotificationService {
           scheduled,
           const NotificationDetails(
             android: AndroidNotificationDetails(
-              'personal_reminders',
+              'personal_reminders_alarm_v2',
               'Personal reminders',
               channelDescription:
                   'Notes, reminders, birthdays and anniversaries',
               importance: Importance.max,
-              priority: Priority.high,
+              priority: Priority.max,
+              category: AndroidNotificationCategory.alarm,
+              audioAttributesUsage: AudioAttributesUsage.alarm,
+              playSound: true,
+              enableVibration: true,
+              vibrationPattern: Int64List.fromList([0, 700, 300, 700, 300, 1000]),
             ),
             iOS: DarwinNotificationDetails(),
           ),
-          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          androidScheduleMode: await _androidScheduleMode(android),
           payload: reminder.id,
         );
       }
