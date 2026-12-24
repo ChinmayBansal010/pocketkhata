@@ -258,6 +258,11 @@ class HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
+          IconButton(
+            tooltip: 'GPS Camera',
+            onPressed: _openGpsCamera,
+            icon: const Icon(Icons.gps_fixed_rounded, color: Color(0xFF0F766E)),
+          ),
           PopupMenuButton<String>(
             icon: const Icon(
               Icons.more_vert_rounded,
