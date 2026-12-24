@@ -14,7 +14,6 @@ class ReminderNotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
-  bool _exactAlarmPermissionRequested = false;
 
   bool get _notificationsSupported =>
       !kIsWeb &&
