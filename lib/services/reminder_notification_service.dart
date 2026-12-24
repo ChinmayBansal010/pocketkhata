@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -109,30 +107,6 @@ class ReminderNotificationService {
     return candidate;
   }
 
-  Future<AndroidScheduleMode> _androidScheduleMode(
-    AndroidFlutterLocalNotificationsPlugin? android,
-  ) async {
-    if (defaultTargetPlatform != TargetPlatform.android || android == null) {
-      return AndroidScheduleMode.inexactAllowWhileIdle;
-    }
-    final canSchedule = await android.canScheduleExactNotifications() ?? false;
-    debugPrint(
-      '[ReminderNotifications] Exact alarm permission before scheduling: $canSchedule',
-    );
-    if (canSchedule) return AndroidScheduleMode.exactAllowWhileIdle;
-    if (_exactAlarmPermissionRequested) {
-      return AndroidScheduleMode.inexactAllowWhileIdle;
-    }
-    _exactAlarmPermissionRequested = true;
-    final granted = await android.requestExactAlarmsPermission() ?? false;
-    debugPrint(
-      '[ReminderNotifications] Exact alarm permission request result: $granted',
-    );
-    return granted
-        ? AndroidScheduleMode.exactAllowWhileIdle
-        : AndroidScheduleMode.inexactAllowWhileIdle;
-  }
-
   Future<void> schedule(PersonalReminder reminder) async {
     if (!_notificationsSupported) return;
     try {
@@ -203,7 +177,7 @@ class ReminderNotificationService {
     if (!_notificationsSupported) return;
     await initialize();
     final notificationKey = 'government-holiday-${holiday.id}';
-    await cancel(notificationKey);
+    await _plugin.cancel(_notificationId(notificationKey, 0));
     if (holiday.isCancelled) return;
 
     final eventDate = DateTime(
@@ -247,9 +221,8 @@ class ReminderNotificationService {
       final notificationId = _notificationId(id, index);
       if (_nativeAlarmSupported) {
         await NativeAlarmService.cancel(notificationId);
-      } else {
-        await _plugin.cancel(notificationId);
       }
+      await _plugin.cancel(notificationId);
     }
   }
 
