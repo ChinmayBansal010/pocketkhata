@@ -6,6 +6,7 @@ import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../models/personal_reminder.dart';
 import '../models/government_holiday.dart';
+import 'native_alarm_service.dart';
 
 class ReminderNotificationService {
   ReminderNotificationService._();
@@ -22,6 +23,9 @@ class ReminderNotificationService {
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
+  bool get _nativeAlarmSupported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
   Future<void> initialize() async {
     if (_initialized || !_notificationsSupported) return;
     tzdata.initializeTimeZones();
@@ -34,10 +38,8 @@ class ReminderNotificationService {
       final initialized = await _plugin.initialize(settings);
       debugPrint('[ReminderNotifications] Plugin initialized: $initialized');
       final android =
-          _plugin
-              .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin
-              >();
+          _plugin.resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
       final notificationPermission =
           await android?.requestNotificationsPermission();
       debugPrint(
@@ -49,10 +51,8 @@ class ReminderNotificationService {
         '[ReminderNotifications] Exact alarm permission: $exactAlarmPermission',
       );
       final ios =
-          _plugin
-              .resolvePlatformSpecificImplementation<
-                IOSFlutterLocalNotificationsPlugin
-              >();
+          _plugin.resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin>();
       final iosPermission = await ios?.requestPermissions(
         alert: true,
         badge: true,
@@ -121,9 +121,6 @@ class ReminderNotificationService {
     );
     if (canSchedule) return AndroidScheduleMode.exactAllowWhileIdle;
     if (_exactAlarmPermissionRequested) {
-      debugPrint(
-        '[ReminderNotifications] Exact alarm permission was already requested; using inexact scheduling.',
-      );
       return AndroidScheduleMode.inexactAllowWhileIdle;
     }
     _exactAlarmPermissionRequested = true;
@@ -137,98 +134,61 @@ class ReminderNotificationService {
   }
 
   Future<void> schedule(PersonalReminder reminder) async {
-    if (!_notificationsSupported) {
-      debugPrint('[ReminderNotifications] Notifications unsupported on this platform.');
-      return;
-    }
+    if (!_notificationsSupported) return;
     try {
-      debugPrint(
-        '[ReminderNotifications] Scheduling reminder id=${reminder.id}, date=${reminder.eventDate}, time=${reminder.hour}:${reminder.minute}, alertDays=${reminder.alertDays}, yearly=${reminder.isYearly}, completed=${reminder.completed}',
-      );
       await initialize();
       await cancel(reminder.id);
-      if (reminder.completed) {
-        debugPrint('[ReminderNotifications] Reminder is completed; scheduling skipped.');
-        return;
-      }
+      if (reminder.completed) return;
 
-      final android =
-          _plugin
-              .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin
-              >();
-      final scheduleMode = await _androidScheduleMode(android);
       final now = DateTime.now();
       final days = [...reminder.alertDays]..sort((a, b) => b.compareTo(a));
       final firstEvent = _nextOccurrence(reminder, now);
-      final occurrences =
-          reminder.isYearly
-              ? List.generate(
-                5,
-                (index) => DateTime(
-                  firstEvent.year + index,
-                  reminder.eventDate.month,
-                  reminder.eventDate.day,
-                  reminder.hour,
-                  reminder.minute,
-                ),
-              )
-              : [firstEvent];
+      final occurrences = reminder.isYearly
+          ? List.generate(
+              5,
+              (index) => DateTime(
+                firstEvent.year + index,
+                reminder.eventDate.month,
+                reminder.eventDate.day,
+                reminder.hour,
+                reminder.minute,
+              ),
+            )
+          : [firstEvent];
 
       var scheduledCount = 0;
       for (var yearIndex = 0; yearIndex < occurrences.length; yearIndex++) {
         final event = occurrences[yearIndex];
         for (var alertIndex = 0; alertIndex < days.length; alertIndex++) {
           final alertDate = event.subtract(Duration(days: days[alertIndex]));
-          if (!alertDate.isAfter(now)) {
-            debugPrint(
-              '[ReminderNotifications] Skipping past alert date: $alertDate',
+          if (!alertDate.isAfter(now)) continue;
+          final id = _notificationId(reminder.id, yearIndex * 12 + alertIndex);
+          final body = reminder.description.isEmpty
+              ? _labelFor(reminder, days[alertIndex])
+              : reminder.description;
+          if (_nativeAlarmSupported) {
+            await NativeAlarmService.schedule(
+              id: id,
+              title: reminder.title,
+              body: body,
+              scheduledAt: alertDate,
             );
-            continue;
+          } else {
+            await _plugin.zonedSchedule(
+              id,
+              reminder.title,
+              body,
+              tz.TZDateTime.from(alertDate, tz.local),
+              const NotificationDetails(iOS: DarwinNotificationDetails()),
+              androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+              payload: reminder.id,
+            );
           }
-          final scheduled = tz.TZDateTime.from(alertDate, tz.local);
-          await _plugin.zonedSchedule(
-            _notificationId(reminder.id, yearIndex * 12 + alertIndex),
-            reminder.title,
-            reminder.description.isEmpty
-                ? _labelFor(reminder, days[alertIndex])
-                : reminder.description,
-            scheduled,
-            NotificationDetails(
-              android: AndroidNotificationDetails(
-                'personal_reminders_alarm_v2',
-                'Personal reminders',
-                channelDescription:
-                    'Notes, reminders, birthdays and anniversaries',
-                importance: Importance.max,
-                priority: Priority.max,
-                category: AndroidNotificationCategory.alarm,
-                audioAttributesUsage: AudioAttributesUsage.alarm,
-                playSound: true,
-                enableVibration: true,
-                vibrationPattern: Int64List.fromList([
-                  0,
-                  700,
-                  300,
-                  700,
-                  300,
-                  1000,
-                ]),
-              ),
-              iOS: DarwinNotificationDetails(),
-            ),
-            androidScheduleMode: scheduleMode,
-            payload: reminder.id,
-          );
           scheduledCount++;
-          debugPrint(
-            '[ReminderNotifications] Scheduled alert for $scheduled using $scheduleMode.',
-          );
         }
       }
-      final pending = await _plugin.pendingNotificationRequests();
       debugPrint(
-        '[ReminderNotifications] Reminder scheduling complete. New alerts: $scheduledCount; total pending notifications: ${pending.length}.',
+        '[ReminderNotifications] Alarm scheduling complete. New alarms: $scheduledCount.',
       );
     } catch (error, stackTrace) {
       debugPrint(
@@ -284,7 +244,12 @@ class ReminderNotificationService {
     if (!_notificationsSupported) return;
     await initialize();
     for (var index = 0; index < 60; index++) {
-      await _plugin.cancel(_notificationId(id, index));
+      final notificationId = _notificationId(id, index);
+      if (_nativeAlarmSupported) {
+        await NativeAlarmService.cancel(notificationId);
+      } else {
+        await _plugin.cancel(notificationId);
+      }
     }
   }
 
