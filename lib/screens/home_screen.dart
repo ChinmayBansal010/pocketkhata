@@ -773,27 +773,6 @@ class HomeScreenState extends State<HomeScreen> {
             itemBuilder:
                 (context) => [
                   const PopupMenuItem(
-                    value: 'export',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.description_outlined,
-                          color: Color(0xFF008080),
-                          size: 18,
-                        ),
-                        SizedBox(width: 10),
-                        Text(
-                          'Export Master Excel',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const PopupMenuItem(
                     value: 'reset',
                     child: Row(
                       children: [
