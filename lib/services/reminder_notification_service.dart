@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -103,6 +105,12 @@ class ReminderNotificationService {
     await cancel(reminder.id);
     if (reminder.completed) return;
 
+    final android =
+        _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+    final scheduleMode = await _androidScheduleMode(android);
     final now = DateTime.now();
     final days = [...reminder.alertDays]..sort((a, b) => b.compareTo(a));
     final firstEvent = _nextOccurrence(reminder, now);
@@ -149,7 +157,7 @@ class ReminderNotificationService {
             ),
             iOS: DarwinNotificationDetails(),
           ),
-          androidScheduleMode: await _androidScheduleMode(android),
+          androidScheduleMode: scheduleMode,
           payload: reminder.id,
         );
       }
