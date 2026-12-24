@@ -15,6 +15,7 @@ class ReminderNotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
+  bool _exactAlarmPermissionRequested = false;
 
   bool get _notificationsSupported =>
       !kIsWeb &&
@@ -93,6 +94,10 @@ class ReminderNotificationService {
     }
     final canSchedule = await android.canScheduleExactNotifications() ?? false;
     if (canSchedule) return AndroidScheduleMode.exactAllowWhileIdle;
+    if (_exactAlarmPermissionRequested) {
+      return AndroidScheduleMode.inexactAllowWhileIdle;
+    }
+    _exactAlarmPermissionRequested = true;
     final granted = await android.requestExactAlarmsPermission() ?? false;
     return granted
         ? AndroidScheduleMode.exactAllowWhileIdle
