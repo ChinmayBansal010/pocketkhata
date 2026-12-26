@@ -665,8 +665,17 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                   ),
                   content: SizedBox(
                     width: 440,
-                    child: SingleChildScrollView(
-                      child: Column(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: (MediaQuery.of(context).size.height -
+                                MediaQuery.of(context).viewInsets.bottom -
+                                220)
+                            .clamp(160.0, 520.0),
+                      ),
+                      child: SingleChildScrollView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -782,6 +791,7 @@ class _NotesRemindersScreenState extends State<NotesRemindersScreen>
                             style: TextStyle(color: _muted, fontSize: 11),
                           ),
                         ],
+                        ),
                       ),
                     ),
                   ),
