@@ -470,7 +470,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
 
                           // Forgot Password
-                          if (_isLogin) [
+                          if (_isLogin) ...[
                             const SizedBox(height: 6),
                             Align(
                               alignment: Alignment.centerRight,
