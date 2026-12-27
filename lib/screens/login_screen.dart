@@ -16,6 +16,8 @@ class _LoginScreenState extends State<LoginScreen> {
       TextEditingController();
   bool _isLogin = true;
   bool _isLoading = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
 
   @override
   void dispose() {
@@ -386,7 +388,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             child: TextField(
                               controller: _passwordController,
-                              obscureText: true,
+                              obscureText: _obscurePassword,
                               style: const TextStyle(
                                 color: Color(0xFF0F172A),
                                 fontSize: 14,
@@ -401,6 +403,17 @@ class _LoginScreenState extends State<LoginScreen> {
                                 prefixIcon: const Icon(
                                   Icons.lock_outline_rounded,
                                   color: Color(0xFF0D9488),
+                                ),
+                                suffixIcon: IconButton(
+                                  onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    color: const Color(0xFF0D9488),
+                                  ),
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(14),
@@ -439,7 +452,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               child: TextField(
                                 controller: _confirmPasswordController,
-                                obscureText: true,
+                                  obscureText: _obscureConfirmPassword,
                                 textInputAction: TextInputAction.done,
                                 style: const TextStyle(
                                   color: Color(0xFF0F172A),
@@ -455,6 +468,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                   prefixIcon: const Icon(
                                     Icons.lock_outline_rounded,
                                     color: Color(0xFF0D9488),
+                                  ),
+                                  suffixIcon: IconButton(
+                                    onPressed: () => setState(
+                                      () => _obscureConfirmPassword =
+                                          !_obscureConfirmPassword,
+                                    ),
+                                    icon: Icon(
+                                      _obscureConfirmPassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                      color: const Color(0xFF0D9488),
+                                    ),
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(14),
