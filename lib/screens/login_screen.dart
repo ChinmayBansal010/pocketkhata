@@ -12,6 +12,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final AuthService _authService = AuthService.instance;
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   bool _isLogin = true;
   bool _isLoading = false;
 
@@ -19,17 +21,27 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
   Future<void> _handleAuth() async {
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+    final confirmPassword = _confirmPasswordController.text;
 
-    if (email.isEmpty || password.isEmpty) {
+    if (email.isEmpty || password.isEmpty ||
+        (!_isLogin && confirmPassword.isEmpty)) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Please fill all fields')));
+      return;
+    }
+
+    if (!_isLogin && password != confirmPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Passwords do not match')),
+      );
       return;
     }
 
@@ -402,8 +414,63 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
 
+                          if (!_isLogin) ...[
+                            const SizedBox(height: 18),
+                            const Text(
+                              'Confirm Password',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF6FF),
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.06),
+                                    offset: const Offset(2, 2),
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
+                              child: TextField(
+                                controller: _confirmPasswordController,
+                                obscureText: true,
+                                textInputAction: TextInputAction.done,
+                                style: const TextStyle(
+                                  color: Color(0xFF0F172A),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: '••••••••',
+                                  hintStyle: const TextStyle(
+                                    color: Color(0xFF94A3B8),
+                                    fontSize: 14,
+                                  ),
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline_rounded,
+                                    color: Color(0xFF0D9488),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 14,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+
                           // Forgot Password
-                          if (_isLogin) ...[
+                          if (_isLogin) [
                             const SizedBox(height: 6),
                             Align(
                               alignment: Alignment.centerRight,
@@ -484,8 +551,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
                           // Toggle Login/SignUp
                           TextButton(
-                            onPressed:
-                                () => setState(() => _isLogin = !_isLogin),
+                            onPressed: () => setState(() {
+                              _isLogin = !_isLogin;
+                              _confirmPasswordController.clear();
+                            }),
                             child: Text(
                               _isLogin
                                   ? "Don't have an account? Sign Up"
