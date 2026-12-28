@@ -154,7 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             FilledButton(
               onPressed: () {
                 final pin = pinController.text;
-                if (!RegExp(r'^\d{4}.hasMatch(pin)) {
+                if (!RegExp(r'^\d{4}$').hasMatch(pin) {
                   setDialogState(() {});
                   return;
                 }
@@ -462,7 +462,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _changeMpin() async {
-    final savedPin = await _storage.read(key: _mpinKey);
+    final savedPin = await _readValue(_mpinKey);
     if (savedPin == null) {
       _showMessage('Activate MPIN before changing it.');
       return;
