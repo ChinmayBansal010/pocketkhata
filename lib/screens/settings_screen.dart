@@ -13,7 +13,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  static const _storage = FlutterSecureStorage();
+  static final _storage = FlutterSecureStorage();
   static const _mpinKey = 'pocketkhata_mpin';
   static const _biometricKey = 'pocketkhata_biometric_enabled';
   final LocalAuthentication _localAuth = LocalAuthentication();
@@ -305,7 +305,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 subtitle: Text(_mpinEnabled ? '4-digit MPIN is active' : 'Activate a 4-digit app MPIN'),
                 value: _mpinEnabled,
                 onChanged: _loadingSecuritySettings ? null : _toggleMpin,
-                activeColor: const Color(0xFF008080),
+                activeThumbColor: const Color(0xFF008080),
               ),
               const Divider(height: 1, indent: 16, endIndent: 16),
               SwitchListTile(
