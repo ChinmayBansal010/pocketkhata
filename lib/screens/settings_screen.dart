@@ -189,7 +189,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) setState(() => _mpinEnabled = true);
       _showMessage('4-digit MPIN activated.');
     } else {
-      final savedPin = await _storage.read(key: _mpinKey);
+      final savedPin = await _readValue(_mpinKey);
       final pin = await _askForPin(
         title: 'Deactivate MPIN',
         message: 'Enter your current MPIN to deactivate it.',
