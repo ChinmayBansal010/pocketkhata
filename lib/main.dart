@@ -6,6 +6,7 @@ import 'services/auth_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
 import 'services/government_holiday_service.dart';
+import 'screens/security_lock_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -117,7 +118,7 @@ class AuthWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AuthService authService = AuthService.instance;
+    final authService = AuthService.instance;
 
     return StreamBuilder(
       stream: authService.authStateChanges,
@@ -130,12 +131,63 @@ class AuthWrapper extends StatelessWidget {
           );
         }
 
-        if (snapshot.hasData && snapshot.data != null) {
-          return HomeScreen(uid: snapshot.data!.uid);
-        }
+        final user = snapshot.data;
+        if (user == null) return const LoginScreen();
 
-        return const LoginScreen();
+        return _SecurityGate(
+          key: ValueKey(user.uid),
+          uid: user.uid,
+        );
       },
     );
+  }
+}
+
+class _SecurityGate extends StatefulWidget {
+  final String uid;
+
+  const _SecurityGate({super.key, required this.uid});
+
+  @override
+  State<_SecurityGate> createState() => _SecurityGateState();
+}
+
+class _SecurityGateState extends State<_SecurityGate>
+    with WidgetsBindingObserver {
+  bool _unlocked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      if (_unlocked && mounted) {
+        setState(() => _unlocked = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_unlocked) {
+      return SecurityLockScreen(
+        onUnlocked: () {
+          if (mounted) setState(() => _unlocked = true);
+        },
+      );
+    }
+
+    return HomeScreen(uid: widget.uid);
   }
 }
