@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import '../services/auth_service.dart';
@@ -14,6 +16,32 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   static final _storage = FlutterSecureStorage();
+
+  Future<String?> _readValue(String key) async {
+    if (kIsWeb) {
+      final preferences = await SharedPreferences.getInstance();
+      return preferences.getString(key);
+    }
+    return _storage.read(key: key);
+  }
+
+  Future<void> _writeValue(String key, String value) async {
+    if (kIsWeb) {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(key, value);
+      return;
+    }
+    await _storage.write(key: key, value: value);
+  }
+
+  Future<void> _deleteValue(String key) async {
+    if (kIsWeb) {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.remove(key);
+      return;
+    }
+    await _storage.delete(key: key);
+  }
   static const _mpinKey = 'pocketkhata_mpin';
   static const _biometricKey = 'pocketkhata_biometric_enabled';
   final LocalAuthentication _localAuth = LocalAuthentication();
@@ -29,8 +57,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _loadSecuritySettings() async {
-    final mpin = await _storage.read(key: _mpinKey);
-    final biometric = await _storage.read(key: _biometricKey);
+    final mpin = await _readValue(_mpinKey);
+    final biometric = await _readValue(_biometricKey);
     if (!mounted) return;
     setState(() {
       _mpinEnabled = mpin != null && mpin.isNotEmpty;
@@ -157,7 +185,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         confirm: true,
       );
       if (pin == null) return;
-      await _storage.write(key: _mpinKey, value: pin);
+      await _writeValue(_mpinKey, pin);
       if (mounted) setState(() => _mpinEnabled = true);
       _showMessage('4-digit MPIN activated.');
     } else {
@@ -171,7 +199,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _showMessage('Incorrect MPIN.');
         return;
       }
-      await _storage.delete(key: _mpinKey);
+      await _deleteValue(_mpinKey);
       if (mounted) setState(() => _mpinEnabled = false);
       _showMessage('MPIN deactivated.');
     }
@@ -198,11 +226,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       confirm: true,
     );
     if (newPin == null) return;
-    await _storage.write(key: _mpinKey, value: newPin);
+    await _writeValue(_mpinKey, newPin);
     _showMessage('MPIN changed successfully.');
   }
 
   Future<void> _toggleBiometric(bool enabled) async {
+    if (kIsWeb) {
+      _showMessage('Fingerprint Login is available in the Android app, not the web version.');
+      return;
+    }
     if (enabled) {
       try {
         final supported = await _localAuth.isDeviceSupported();
@@ -219,14 +251,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
         if (!authenticated) return;
-        await _storage.write(key: _biometricKey, value: 'true');
+        await _writeValue(_biometricKey, 'true');
         if (mounted) setState(() => _biometricEnabled = true);
         _showMessage('Fingerprint Login activated.');
       } catch (error) {
         _showMessage('Could not enable biometric login: $error');
       }
     } else {
-      await _storage.write(key: _biometricKey, value: 'false');
+      await _writeValue(_biometricKey, 'false');
       if (mounted) setState(() => _biometricEnabled = false);
       _showMessage('Fingerprint Login deactivated.');
     }
@@ -371,7 +403,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      child: Material(
+        color: Colors.transparent,
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      ),
     );
   }
 }
