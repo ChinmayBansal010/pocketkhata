@@ -8,6 +8,7 @@ import 'contact_details_screen.dart';
 import 'group_details_screen.dart';
 import 'notes_reminders_screen.dart';
 import 'gps_camera_screen.dart';
+import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final String uid;
@@ -78,80 +79,10 @@ class HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void _showPasswordResetDialog() {
-    final email = _authService.currentUser?.email ?? '';
-
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            backgroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            title: const Text(
-              'Reset Password',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF0F172A),
-              ),
-            ),
-            content: Text(
-              email.isNotEmpty
-                  ? 'Send a password reset email to $email?'
-                  : 'Send a password reset link to your account email address?',
-              style: const TextStyle(color: Color(0xFF334155), fontSize: 13),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Cancel',
-                  style: TextStyle(color: Color(0xFF64748B)),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  Navigator.pop(context);
-                  if (email.isNotEmpty) {
-                    try {
-                      await _authService.sendPasswordResetEmail(email);
-                      if (mounted && messenger.mounted) {
-                        messenger.showSnackBar(
-                          SnackBar(
-                            backgroundColor: const Color(0xFF16A34A),
-                            content: Text(
-                              'Password reset link sent to $email. Please check your inbox.',
-                            ),
-                          ),
-                        );
-                      }
-                    } catch (e) {
-                      if (mounted && messenger.mounted) {
-                        messenger.showSnackBar(
-                          SnackBar(
-                            backgroundColor: const Color(0xFFDC2626),
-                            content: Text(
-                              'Error: ${e.toString().split(']').last.trim()}',
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF008080),
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text(
-                  'Send Email',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => SettingsScreen(uid: widget.uid)),
     );
   }
 
@@ -276,8 +207,8 @@ class HomeScreenState extends State<HomeScreen> {
             onSelected: (value) {
               if (value == 'export') {
                 _exportMasterExcel();
-              } else if (value == 'reset') {
-                _showPasswordResetDialog();
+              } else if (value == 'settings') {
+                _openSettings();
               } else if (value == 'logout') {
                 _authService.signOut();
               }
@@ -306,17 +237,17 @@ class HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const PopupMenuItem(
-                    value: 'reset',
+                    value: 'settings',
                     child: Row(
                       children: [
                         Icon(
-                          Icons.lock_reset_rounded,
+                          Icons.settings_outlined,
                           color: Color(0xFF008080),
                           size: 18,
                         ),
                         SizedBox(width: 10),
                         Text(
-                          'Reset Password',
+                          'Settings',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -764,8 +695,8 @@ class HomeScreenState extends State<HomeScreen> {
             onSelected: (value) {
               if (value == 'export') {
                 _exportMasterExcel();
-              } else if (value == 'reset') {
-                _showPasswordResetDialog();
+              } else if (value == 'settings') {
+                _openSettings();
               } else if (value == 'logout') {
                 _authService.signOut();
               }
@@ -773,17 +704,17 @@ class HomeScreenState extends State<HomeScreen> {
             itemBuilder:
                 (context) => [
                   const PopupMenuItem(
-                    value: 'reset',
+                    value: 'settings',
                     child: Row(
                       children: [
                         Icon(
-                          Icons.lock_reset_rounded,
+                          Icons.settings_outlined,
                           color: Color(0xFF008080),
                           size: 18,
                         ),
                         SizedBox(width: 10),
                         Text(
-                          'Reset Password',
+                          'Settings',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
