@@ -314,7 +314,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 subtitle: const Text('Use device biometrics for authentication'),
                 value: _biometricEnabled,
                 onChanged: _loadingSecuritySettings ? null : _toggleBiometric,
-                activeColor: const Color(0xFF008080),
+                activeThumbColor: const Color(0xFF008080),
               ),
               const Divider(height: 1, indent: 16, endIndent: 16),
               ListTile(
