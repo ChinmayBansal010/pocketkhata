@@ -154,7 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             FilledButton(
               onPressed: () {
                 final pin = pinController.text;
-                if (!RegExp(r'^\d{4}
+                if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
                   setDialogState(() {});
                   return;
                 }
