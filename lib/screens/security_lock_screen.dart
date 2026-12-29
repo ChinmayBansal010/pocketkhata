@@ -153,17 +153,16 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
     }
   }
 
+
   Future<void> _recoverMpin() async {
     final user = AuthService.instance.currentUser;
     if (user == null) {
       setState(() => _error = 'Account verification is unavailable. Please sign in again.');
       return;
     }
-
     final providers = user.providerData.map((provider) => provider.providerId).toSet();
     final supportsPassword = providers.contains('password');
     final supportsGoogle = providers.contains('google.com');
-
     if (!supportsPassword && !supportsGoogle) {
       setState(() => _error = 'This account does not have a supported recovery method. Please contact support.');
       return;
@@ -177,29 +176,18 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
           title: const Text('Verify Account'),
           content: const Text('Choose how you want to verify your account before resetting your MPIN.'),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, 'password'),
-              child: const Text('Email & Password'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, 'google'),
-              child: const Text('Google'),
-            ),
+            TextButton(onPressed: () => Navigator.pop(dialogContext, 'password'), child: const Text('Email & Password')),
+            FilledButton(onPressed: () => Navigator.pop(dialogContext, 'google'), child: const Text('Google')),
           ],
         ),
       );
       if (method == null || !mounted) return;
-      if (method == 'password') {
-        verified = await _verifyWithPassword();
-      } else {
-        verified = await _verifyWithGoogle();
-      }
+      verified = method == 'password' ? await _verifyWithPassword() : await _verifyWithGoogle();
     } else if (supportsPassword) {
       verified = await _verifyWithPassword();
     } else {
       verified = await _verifyWithGoogle();
     }
-
     if (!verified || !mounted) return;
 
     final newPinController = TextEditingController();
@@ -232,14 +220,11 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
           FilledButton(
             onPressed: () {
               final pin = newPinController.text;
-              if (RegExp(r'^\\d{4}    return Scaffold(
+              if (RegExp(r'^\d{4}    return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       body: SafeArea(
         child: Center(
@@ -356,7 +341,6 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
     );
     newPinController.dispose();
     confirmPinController.dispose();
-
     if (newPin == null || !mounted) return;
     try {
       if (kIsWeb) {
