@@ -201,6 +201,45 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
     } catch (_) { setState(() => _error = 'Could not save the new MPIN. Please try again.'); }
   }
 
+  Future<void> _sendPasswordReset() async {
+    final user = AuthService.instance.currentUser;
+    final email = user?.email;
+    if (user == null || email == null || email.isEmpty) {
+      setState(() => _error = 'No recovery email is available for this account.');
+      return;
+    }
+
+    try {
+      await AuthService.instance.sendPasswordResetEmail(email);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Password reset email sent'),
+          content: Text(
+            'A password reset link has been sent to $email. Open the email and set a new password. Then return here, tap “Forgot MPIN / Cannot use fingerprint?”, and verify using your new password to create a new MPIN.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = error.code == 'too-many-requests'
+            ? 'Too many reset requests. Please try again later.'
+            : 'Could not send the password reset email. Check your connection and try again.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _error = 'Could not send the password reset email. Please try again.');
+    }
+  }
+
   Future<bool> _verifyWithPassword() async {
     final controller = TextEditingController();
     final password = await showDialog<String>(context: context, barrierDismissible: false, builder: (dialogContext) => AlertDialog(
@@ -308,6 +347,14 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
                   if (_mpinEnabled || _biometricEnabled) ...[
                     const SizedBox(height: 8),
                     TextButton(onPressed: _recoverMpin, child: const Text('Forgot MPIN / Cannot use fingerprint?')),
+                    if (AuthService.instance.currentUser?.providerData.any(
+                          (provider) => provider.providerId == 'password',
+                        ) ??
+                        false)
+                      TextButton(
+                        onPressed: _sendPasswordReset,
+                        child: const Text('Forgot account password?'),
+                      ),
                   ],
                   if (_biometricEnabled && !_authenticating) ...[
                     const SizedBox(height: 16),
