@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Text, TextStyle, TextAlign;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
@@ -160,6 +161,7 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
       setState(() => _error = 'Account verification is unavailable. Please sign in again.');
       return;
     }
+
     final providers = user.providerData.map((provider) => provider.providerId).toSet();
     final supportsPassword = providers.contains('password');
     final supportsGoogle = providers.contains('google.com');
@@ -168,26 +170,35 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
       return;
     }
 
-    bool verified = false;
+    bool verified;
     if (supportsPassword && supportsGoogle) {
       final method = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Verify Account'),
-          content: const Text('Choose how you want to verify your account before resetting your MPIN.'),
+          content: const Text('Choose how to verify your account before resetting your MPIN.'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, 'password'), child: const Text('Email & Password')),
-            FilledButton(onPressed: () => Navigator.pop(dialogContext, 'google'), child: const Text('Google')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'password'),
+              child: const Text('Email & Password'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, 'google'),
+              child: const Text('Google'),
+            ),
           ],
         ),
       );
       if (method == null || !mounted) return;
-      verified = method == 'password' ? await _verifyWithPassword() : await _verifyWithGoogle();
+      verified = method == 'password'
+          ? await _verifyWithPassword()
+          : await _verifyWithGoogle();
     } else if (supportsPassword) {
       verified = await _verifyWithPassword();
     } else {
       verified = await _verifyWithGoogle();
     }
+
     if (!verified || !mounted) return;
 
     final newPinController = TextEditingController();
@@ -220,8 +231,11 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
             onPressed: () {
               final pin = newPinController.text;
               if (RegExp(r'^\d{4}    return Scaffold(
@@ -330,7 +344,8 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
     );
   }
 }
-).hasMatch(pin) && pin == confirmPinController.text) {
+).hasMatch(pin) &&
+                  pin == confirmPinController.text) {
                 Navigator.pop(dialogContext, pin);
               }
             },
@@ -341,6 +356,7 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
     );
     newPinController.dispose();
     confirmPinController.dispose();
+
     if (newPin == null || !mounted) return;
     try {
       if (kIsWeb) {
@@ -352,6 +368,7 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
       setState(() {
         _mpinEnabled = true;
         _showPin = true;
+        _pinController.clear();
         _error = 'MPIN reset successfully. Enter your new MPIN to unlock.';
       });
     } catch (_) {
@@ -371,11 +388,16 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
           autofocus: true,
           obscureText: true,
           decoration: const InputDecoration(labelText: 'Account password'),
-          onSubmitted: (value) => Navigator.pop(dialogContext, value),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, controller.text), child: const Text('Verify')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('Verify'),
+          ),
         ],
       ),
     );
@@ -385,7 +407,9 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
       await AuthService.instance.reauthenticateWithPassword(password);
       return true;
     } catch (_) {
-      if (mounted) setState(() => _error = 'Account verification failed. Check your password and try again.');
+      if (mounted) {
+        setState(() => _error = 'Account verification failed. Check your password and try again.');
+      }
       return false;
     }
   }
@@ -395,7 +419,9 @@ class _SecurityLockScreenState extends State<SecurityLockScreen> {
       await AuthService.instance.reauthenticateWithGoogle();
       return true;
     } catch (_) {
-      if (mounted) setState(() => _error = 'Google account verification failed. Please try again.');
+      if (mounted) {
+        setState(() => _error = 'Google account verification failed. Please try again.');
+      }
       return false;
     }
   }
