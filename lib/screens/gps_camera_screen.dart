@@ -371,10 +371,79 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
     );
   }
 
+  Widget _watermarkPreview() {
+    final position = _position;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth * 0.9;
+        const cardHeight = 100.0;
+        final left = (_watermarkPosition.dx * constraints.maxWidth - width / 2).clamp(6.0, constraints.maxWidth - width - 6.0);
+        final top = (_watermarkPosition.dy * constraints.maxHeight - cardHeight / 2).clamp(6.0, constraints.maxHeight - cardHeight - 6.0);
+        return Stack(children: [
+          Positioned(
+            left: left,
+            top: top,
+            width: width,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onPanUpdate: (details) {
+                setState(() {
+                  _watermarkPosition = Offset(
+                    (_watermarkPosition.dx + details.delta.dx / constraints.maxWidth).clamp(0.0, 1.0),
+                    (_watermarkPosition.dy + details.delta.dy / constraints.maxHeight).clamp(0.0, 1.0),
+                  );
+                });
+              },
+              child: Material(
+                color: const Color(0xCC101820),
+                borderRadius: BorderRadius.circular(14),
+                child: Padding(
+                  padding: const EdgeInsets.all(9),
+                  child: Row(children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: SizedBox(
+                        width: 78,
+                        height: 78,
+                        child: Stack(fit: StackFit.expand, children: [
+                          if (position == null)
+                            const ColoredBox(color: Color(0xFFE2E8F0), child: Icon(Icons.map))
+                          else
+                            FutureBuilder<Uint8List?>(
+                              future: _mapPreviewFuture ??= _loadMapTile(position: position),
+                              builder: (context, snapshot) => snapshot.data == null
+                                  ? const ColoredBox(color: Color(0xFFE2E8F0), child: Center(child: Icon(Icons.map_outlined)))
+                                  : Image.memory(snapshot.data!, fit: BoxFit.cover, gaplessPlayback: true),
+                            ),
+                          const Center(child: Icon(Icons.location_pin, color: Color(0xFFE53945), size: 25)),
+                          const Positioned(left: 1, right: 1, bottom: 1, child: Text('© OpenStreetMap', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 6, shadows: [Shadow(blurRadius: 3)]))),
+                        ]),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        '${_address}\n${position == null ? 'GPS unavailable' : '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}'}',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontSize: 11),
+                      ),
+                    ),
+                    const Icon(Icons.drag_indicator, color: Colors.white70),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ]);
+      },
+    );
+  }
+
   Widget _cameraView() {
     final c = _camera;
     return Column(children: [
-      Expanded(child: Container(color: Colors.black, width: double.infinity, child: c != null && c.value.isInitialized ? Center(child: CameraPreview(c)) : const Center(child: Text('Camera unavailable', style: TextStyle(color: Colors.white))))),
+      Expanded(child: Container(color: Colors.black, width: double.infinity, child: c != null && c.value.isInitialized ? Stack(fit: StackFit.expand, children: [Center(child: CameraPreview(c)), _watermarkPreview()]) : const Center(child: Text('Camera unavailable', style: TextStyle(color: Colors.white))))),
       Container(
         width: double.infinity,
         color: Theme.of(context).colorScheme.surfaceContainer,
