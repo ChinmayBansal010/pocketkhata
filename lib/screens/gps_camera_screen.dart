@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'package:universal_io/io.dart';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,8 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
   String _custom = '';
   final Set<String> _fields = {'date', 'time', 'address', 'latlong', 'accuracy', 'name'};
   List<File> _photos = [];
+  Offset _watermarkPosition = const Offset(0.5, 0.82);
+  Future<Uint8List?>? _mapPreviewFuture;
 
   @override
   void initState() { super.initState(); _init(); }
@@ -90,7 +93,7 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
           address = [x.name, x.street, x.subLocality, x.locality, x.subAdministrativeArea, x.administrativeArea, x.postalCode, x.country].whereType<String>().map((v) => v.trim()).where((v) => v.isNotEmpty).toSet().join(', ');
         }
       } catch (_) {}
-      if (mounted) setState(() { _position = p; _address = address; _status = 'GPS accuracy: ${p.accuracy.toStringAsFixed(1)} m'; });
+      if (mounted) setState(() { _position = p; _address = address; _mapPreviewFuture = _loadMapTile(position: p); _status = 'GPS accuracy: ${p.accuracy.toStringAsFixed(1)} m'; });
     } catch (e) { if (mounted) setState(() => _status = 'GPS unavailable: $e'); }
   }
 
@@ -106,6 +109,50 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
     final list = d.listSync().whereType<File>().where((f) => f.path.toLowerCase().endsWith('.png')).toList();
     list.sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
     if (mounted) setState(() => _photos = list);
+  }
+
+  Future<Uint8List?> _loadMapTile({Position? position}) async {
+    final location = position ?? _position;
+    if (location == null) return null;
+    const zoom = 15;
+    const tileSize = 256;
+    const radius = 1;
+    final latRad = location.latitude * math.pi / 180;
+    final tileCount = math.pow(2, zoom);
+    final centerX = ((location.longitude + 180) / 360 * tileCount).floor();
+    final centerY = ((1 - math.log(math.tan(latRad) + 1 / math.cos(latRad)) / math.pi) / 2 * tileCount).floor();
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    const outputSize = tileSize * 3.0;
+    canvas.drawRect(const Rect.fromLTWH(0, 0, outputSize, outputSize), Paint()..color = const Color(0xFFE2E8F0));
+    final client = HttpClient();
+    final requests = <Future<void>>[];
+    for (var dy = -radius; dy <= radius; dy++) {
+      for (var dx = -radius; dx <= radius; dx++) {
+        final tileX = centerX + dx;
+        final tileY = centerY + dy;
+        requests.add(() async {
+          try {
+            final request = await client.getUrl(Uri.parse('https://tile.openstreetmap.org/$zoom/$tileX/$tileY.png'));
+            request.headers.set(HttpHeaders.userAgentHeader, 'PocketKhata-GPSCamera/1.0');
+            final response = await request.close().timeout(const Duration(seconds: 12));
+            if (response.statusCode != HttpStatus.ok) return;
+            final bytes = await consolidateHttpClientResponseBytes(response);
+            final codec = await ui.instantiateImageCodec(bytes);
+            final frame = await codec.getNextFrame();
+            canvas.drawImage(frame.image, Offset((dx + radius) * tileSize.toDouble(), (dy + radius) * tileSize.toDouble()), Paint()..filterQuality = FilterQuality.high);
+            frame.image.dispose();
+            codec.dispose();
+          } catch (_) {}
+        }());
+      }
+    }
+    await Future.wait(requests);
+    client.close(force: true);
+    final mapImage = await recorder.endRecording().toImage(outputSize.toInt(), outputSize.toInt());
+    final data = await mapImage.toByteData(format: ui.ImageByteFormat.png);
+    mapImage.dispose();
+    return data?.buffer.asUint8List();
   }
 
   Future<Uint8List> _stamp(Uint8List bytes) async {
@@ -162,8 +209,9 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
     final detailsHeight = detailPainters.fold<double>(0, (sum, painter) => sum + painter.height) +
         gap * (detailPainters.length > 1 ? detailPainters.length - 1 : 0);
     final cardHeight = math.max(mapSize, detailsHeight) + padding * 2;
-    final top = _bottom ? size.height - cardHeight - margin : margin;
-    final rect = Rect.fromLTWH(margin, top, cardWidth, cardHeight);
+    final left = (_watermarkPosition.dx * size.width - cardWidth / 2).clamp(margin, size.width - cardWidth - margin).toDouble();
+    final top = (_watermarkPosition.dy * size.height - cardHeight / 2).clamp(margin, size.height - cardHeight - margin).toDouble();
+    final rect = Rect.fromLTWH(left, top, cardWidth, cardHeight);
     final radius = Radius.circular(30 * scale);
 
     canvas.drawRRect(
@@ -199,43 +247,34 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
     final mapRRect = RRect.fromRectAndRadius(mapRect, Radius.circular(20 * scale));
     canvas.save();
     canvas.clipRRect(mapRRect);
-    canvas.drawRect(mapRect, Paint()..color = const Color(0xFFB8D9B2));
-    final roadPaint = Paint()
-      ..color = const Color(0xFFF8F4DF)
-      ..strokeWidth = 8 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final roadPaint2 = Paint()
-      ..color = const Color(0xFF70B8D5)
-      ..strokeWidth = 5 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    final road = Path()
-      ..moveTo(mapRect.left - 8 * scale, mapRect.top + mapSize * 0.72)
-      ..lineTo(mapRect.left + mapSize * 0.34, mapRect.top + mapSize * 0.56)
-      ..lineTo(mapRect.left + mapSize * 0.62, mapRect.top + mapSize * 0.66)
-      ..lineTo(mapRect.right + 8 * scale, mapRect.top + mapSize * 0.32);
-    canvas.drawPath(road, roadPaint);
-    final crossRoad = Path()
-      ..moveTo(mapRect.left + mapSize * 0.28, mapRect.top - 8 * scale)
-      ..lineTo(mapRect.left + mapSize * 0.48, mapRect.top + mapSize * 0.38)
-      ..lineTo(mapRect.left + mapSize * 0.36, mapRect.bottom + 8 * scale);
-    canvas.drawPath(crossRoad, roadPaint);
-    final water = Path()
-      ..moveTo(mapRect.left + mapSize * 0.08, mapRect.bottom)
-      ..quadraticBezierTo(
-        mapRect.left + mapSize * 0.42,
-        mapRect.top + mapSize * 0.72,
-        mapRect.right,
-        mapRect.top + mapSize * 0.88,
+    canvas.drawRect(mapRect, Paint()..color = const Color(0xFFE2E8F0));
+    final mapBytes = await (_mapPreviewFuture ??= _loadMapTile(position: p));
+    if (mapBytes != null) {
+      final mapCodec = await ui.instantiateImageCodec(mapBytes);
+      final mapFrame = await mapCodec.getNextFrame();
+      canvas.drawImageRect(
+        mapFrame.image,
+        Rect.fromLTWH(0, 0, mapFrame.image.width.toDouble(), mapFrame.image.height.toDouble()),
+        mapRect,
+        Paint()..filterQuality = FilterQuality.high,
       );
-    canvas.drawPath(water, roadPaint2);
-    final parkPaint = Paint()..color = const Color(0xFF83C78A);
-    canvas.drawCircle(Offset(mapRect.left + mapSize * 0.76, mapRect.top + mapSize * 0.22), mapSize * 0.13, parkPaint);
-    canvas.drawCircle(Offset(mapRect.left + mapSize * 0.18, mapRect.top + mapSize * 0.2), mapSize * 0.1, parkPaint);
-    final pin = Offset(mapRect.left + mapSize * 0.54, mapRect.top + mapSize * 0.47);
+      mapFrame.image.dispose();
+      mapCodec.dispose();
+    } else {
+      final fallback = TextPainter(
+        text: const TextSpan(text: 'Map unavailable', style: TextStyle(color: Colors.black87, fontSize: 14)),
+        textDirection: ui.TextDirection.ltr,
+      )..layout(maxWidth: mapSize - 12);
+      fallback.paint(canvas, Offset(mapRect.left + 6, mapRect.center.dy - fallback.height / 2));
+    }
+    final pin = mapRect.center;
     canvas.drawCircle(pin, 17 * scale, Paint()..color = const Color(0xFFE53945));
     canvas.drawCircle(pin, 7 * scale, Paint()..color = Colors.white);
+    final attribution = TextPainter(
+      text: TextSpan(text: '© OpenStreetMap contributors', style: TextStyle(color: Colors.white, fontSize: 7 * scale, shadows: const [Shadow(blurRadius: 3, color: Colors.black)])),
+      textDirection: ui.TextDirection.ltr,
+    )..layout(maxWidth: mapSize - 8 * scale);
+    attribution.paint(canvas, Offset(mapRect.left + 4 * scale, mapRect.bottom - attribution.height - 3 * scale));
     canvas.restore();
     canvas.drawRRect(
       mapRRect,
