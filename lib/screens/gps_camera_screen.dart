@@ -137,7 +137,7 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
             request.headers.set(HttpHeaders.userAgentHeader, 'PocketKhata-GPSCamera/1.0');
             final response = await request.close().timeout(const Duration(seconds: 12));
             if (response.statusCode != HttpStatus.ok) return;
-            final bytes = await consolidateHttpClientResponseBytes(response);
+            final bytes = await response.fold<BytesBuilder>(BytesBuilder(), (builder, chunk) => builder..add(chunk)).then((builder) => builder.takeBytes());
             final codec = await ui.instantiateImageCodec(bytes);
             final frame = await codec.getNextFrame();
             canvas.drawImage(frame.image, Offset((dx + radius) * tileSize.toDouble(), (dy + radius) * tileSize.toDouble()), Paint()..filterQuality = FilterQuality.high);
