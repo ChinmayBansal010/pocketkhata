@@ -423,7 +423,7 @@ class _GpsCameraScreenState extends State<GpsCameraScreen> {
                     const SizedBox(width: 9),
                     Expanded(
                       child: Text(
-                        '${_address}\n${position == null ? 'GPS unavailable' : '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}'}',
+                        '$_address\n${position == null ? 'GPS unavailable' : '${position.latitude.toStringAsFixed(5)}, ${position.longitude.toStringAsFixed(5)}'}',
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontSize: 11),
